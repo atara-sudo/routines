@@ -573,36 +573,223 @@ button.hb-day { font-size: 10px; }
   .hb-heat { gap: 3px; }
   .hb-heat-dow { gap: 3px; }
 }
+/* ===================== Thème « Founders × Forme » ===================== */
+.hb {
+  --m-bg: #000; --m-card: #141518; --m-card2: #101113;
+  --m-line: rgba(255,255,255,.07); --m-line2: rgba(255,255,255,.14);
+  --m-fg: #f2f3f5; --m-mut: #8b8f96; --m-dim: #5d6168; --m-hi: #fff;
+  --m-ok: #76B900; --nv: #76B900; --nv2: #8fd14f;
+  --c-p: #FF375F; --c-s: #1ED8F4; --c-h: #76B900; --c-cr: #BF5AF2; --c-ch: #FF9F0A;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 8px 0 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
+}
+.hb-card, .hb-sec, .hb-hero {
+  border-radius: 22px; border: 1px solid var(--m-line);
+  background: linear-gradient(180deg, #17181b 0%, #111214 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hb-card::after { display: none; }
+/* en-tête */
+.hb-head { display: block; border: 0; padding: 4px 4px 0; margin: 0 0 16px; }
+.hb-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hb-date { order: -1; flex-basis: 100%; color: var(--m-mut); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+.hb-title { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; font-weight: 800; font-size: clamp(2rem, 7vw, 2.6rem); letter-spacing: -.025em;
+  line-height: 1.05; margin: 6px 0 0; color: #fff; background: none; -webkit-text-fill-color: #fff; animation: none !important; }
+.hb-round { width: 36px; height: 36px; border-radius: 50%; }
+.hb-btn, .hb-chip, .hb-toggle, .hb-in { border: 0; background: #232529; box-shadow: none; color: var(--m-fg); }
+.hb-btn { border-radius: 12px; font-size: 14px; padding: 8px 12px; }
+.hb-btn:hover, .hb-chip:hover, .hb-toggle:hover { background: #2c2f34; color: #fff; }
+.hb-in { background: #1c1e21; border-radius: 12px; }
+.hb-pick { color-scheme: dark; font-size: 14px; padding: 6px 10px; }
+/* onglets : contrôle segmenté */
+.hb-tabs { background: #1a1b1e; border: 0; box-shadow: none; border-radius: 14px; padding: 3px; gap: 2px; margin: 0 0 16px; }
+.hb-tab-btn { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: var(--m-mut); border-radius: 11px; padding: 9px 8px; border: 0; }
+.hb-tab-btn[aria-selected="true"] { background: #34363b; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); border: 0; }
+.hb-tab-btn[aria-selected="true"]::after { display: none; }
+/* anneaux */
+.hb-hero { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px; padding: 18px; margin-bottom: 12px; }
+.hb-rings { width: 150px; height: 150px; }
+.hb-rings svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.hb-rings circle { fill: none; stroke-width: 12.5; }
+.hb-rings .fg { stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+.hb-rings .p { stroke: var(--c-p); } .hb-rings .s { stroke: var(--c-s); } .hb-rings .h { stroke: var(--c-h); }
+.hb-rings .bg { opacity: .2; }
+.hb-rings .fg.full { filter: drop-shadow(0 0 5px currentColor); }
+.hb-rings .fg.p.full { color: var(--c-p); } .hb-rings .fg.s.full { color: var(--c-s); } .hb-rings .fg.h.full { color: var(--c-h); }
+.hb-legend { display: grid; gap: 10px; min-width: 0; }
+.hb-legend .lg span { display: block; font-size: 14px; font-weight: 600; }
+.hb-legend .lg.p span { color: var(--c-p); } .hb-legend .lg.s span { color: var(--c-s); } .hb-legend .lg.h span { color: var(--c-h); }
+.hb-legend b { font-family: var(--round); font-size: 24px; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #fff; }
+.hb-legend b i { font-style: normal; font-size: 15px; color: var(--m-mut); font-weight: 600; }
+.hb-legend em { display: block; font-style: normal; font-size: 12px; color: var(--m-mut); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-hero .hb-take { grid-column: 1 / -1; margin: 0; padding-top: 12px; border-top: 1px solid var(--m-line); font-size: 14px; color: var(--m-mut); }
+.hb-hero .hb-take.ok { color: var(--nv2); font-weight: 600; }
+/* cartes d'habitude */
+.hb-list { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.hb-card { --c: var(--nv); padding: 16px; gap: 12px; }
+.hb-card[data-id="proteines"] { --c: var(--c-p); } .hb-card[data-id="pas"] { --c: var(--c-s); } .hb-card[data-id="sport"] { --c: var(--c-h); }
+.hb-card[data-id="creatine"] { --c: var(--c-cr); } .hb-card[data-id="chien"] { --c: var(--c-ch); }
+.hb-card.done { border-color: color-mix(in srgb, var(--c) 35%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px color-mix(in srgb, var(--c) 18%, transparent); }
+.hb-top { gap: 12px; }
+.hb-ico { width: 38px; height: 38px; border-radius: 50%; border: 0; box-shadow: none; color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.hb-card.done .hb-ico { background: var(--c); color: #000; }
+.hb-name { font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #fff; }
+.hb-detail { display: none; }
+.hb-badge { display: none; }
+.hb-val b { font-family: var(--round); font-weight: 700; font-size: 2.1rem; letter-spacing: -.02em; color: var(--c); }
+.hb-val span { color: var(--m-mut); font-size: 14px; font-weight: 600; }
+.hb-val em { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--m-mut); font-weight: 600; }
+.hb-card.done .hb-val em { color: var(--c); }
+.hb-gauge { height: 8px; background: color-mix(in srgb, var(--c, var(--nv)) 18%, transparent); box-shadow: none; }
+.hb-gauge i, .hb-card.done .hb-gauge i, .hb-gauge.ok i { background: var(--c, var(--nv)); box-shadow: none; }
+.hb-toggle { min-height: 46px; border-radius: 14px; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #fff; }
+.hb-card.done .hb-toggle { background: var(--c); color: #000; box-shadow: none; }
+.hb-chip { border-radius: 999px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; padding: 8px 13px; color: #d5d7db; }
+.hb-chip[aria-pressed="true"] { background: var(--c, var(--nv)); color: #000; box-shadow: none; }
+.hb-chip.rest { border: 1px dashed #4a4d53; background: transparent; }
+.hb-chip.rest[aria-pressed="true"] { background: #3a3d42; color: #fff; border-style: solid; border-color: #3a3d42; box-shadow: none; }
+.hb-quick .hb-btn { background: color-mix(in srgb, var(--c) 14%, #1c1e21); color: #fff; font-weight: 600; }
+.hb-sync { color: var(--m-mut); font-size: 12px; }
+.hb-sync.on::before { background: var(--c-s); box-shadow: 0 0 6px var(--c-s); }
+.hb-syncbtn { background: transparent !important; color: var(--c-s) !important; padding: 2px 0 !important; font-weight: 600; }
+/* sections */
+.hb-sec { padding: 18px; margin-top: 12px; }
+.hb-sec h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: #fff; }
+.hb-sub { font-size: 13px; }
+.hb-sub b { font-family: var(--round); font-weight: 700; color: #fff; font-size: 1.2rem; }
+.hb-note { font-size: 12.5px; }
+/* 7 jours */
+.hb-bar { background: #202226; box-shadow: none; max-width: 16px; }
+.hb-bar i { background: linear-gradient(0deg, #3e6a08, var(--nv)); }
+.hb-bar.full i { background: linear-gradient(0deg, var(--nv), #a6e85a); box-shadow: 0 0 8px rgba(118,185,0,.5); }
+button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; }
+/* semaine en bande */
+.hb-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 12px; }
+.hb-dot { display: grid; justify-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--m-mut); font: inherit; cursor: pointer; }
+.hb-dot .d { font-size: 11px; font-weight: 600; text-transform: capitalize; }
+.hb-dot .c { width: 100%; max-width: 46px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #1f2124; font-size: 10.5px; font-weight: 700; color: #fff; }
+.hb-dot .n { font-size: 11px; color: var(--m-dim); font-variant-numeric: tabular-nums; }
+.hb-dot.on .c { background: var(--nv); color: #000; box-shadow: 0 0 10px rgba(118,185,0,.35); }
+.hb-dot.rest .c { background: transparent; border: 1.5px dashed #4a4d53; color: var(--m-mut); }
+.hb-dot.sel .c { outline: 2px solid #fff; outline-offset: 2px; }
+.hb-dot.sel .d { color: #fff; }
+.hb-dot.future { opacity: .35; cursor: default; }
+.hb-wk-goal { margin: 0 0 4px; }
+#hb-wk-gauge { --c: var(--nv); }
+.hb-mix span { border: 0; background: #1f2124; border-radius: 999px; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.hb-mix span b { color: var(--nv2); }
+/* séance */
+.hb-blk { background: #0f1012; border: 1px solid var(--m-line); border-radius: 16px; }
+.hb-blk-head b { font-size: 13px; letter-spacing: .02em; text-transform: none; font-weight: 700; }
+.hb-blk-head b::before { background: #3a3d42; box-shadow: none; }
+.hb-blk.has b::before { background: var(--nv); box-shadow: 0 0 6px rgba(118,185,0,.6); }
+.hb-blk-cols { text-transform: none; letter-spacing: 0; font-size: 11px; }
+#detail-seance { --c: var(--nv); }
+.hb-pr { background: linear-gradient(180deg, #a6e85a, var(--nv)); }
+.hb-hist-row .t { background: var(--nv); color: #000; font-weight: 700; text-transform: none; letter-spacing: 0; border-radius: 999px; padding: 3px 10px; }
+.hb-hist-row .t.rest { background: transparent; border: 1px dashed #4a4d53; color: var(--m-mut); }
+.hb-hist-row b { text-transform: none; }
+/* progrès */
+.hb-kpi { background: #0f1012; border-radius: 16px; }
+.hb-kpi span { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+.hb-kpi b { font-family: var(--round); font-weight: 700; }
+.hb-kpi em.up { color: var(--nv2); }
+.hb-pr-metric .hb-chip[aria-pressed="true"], #progression .hb-chip[aria-pressed="true"] { background: var(--nv); }
+.hb-mu-row b { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+.hb-mu-track { background: #202226; box-shadow: none; height: 8px; }
+.hb-mu-track i { background: linear-gradient(90deg, #3e6a08, var(--nv)); }
+.hb-mu-track i.ok { background: linear-gradient(90deg, var(--nv), #a6e85a); box-shadow: 0 0 8px rgba(118,185,0,.35); }
+.hb-heat button { border: 0; background: #1c1e21; border-radius: 5px; }
+.hb-heat button.l1 { background: #233a0b; } .hb-heat button.l2 { background: #3a620f; } .hb-heat button.l3 { background: #569112; }
+.hb-heat button.l4 { background: var(--nv); box-shadow: 0 0 6px rgba(118,185,0,.45); }
+.hb-heat-leg i { border: 0; }
+/* santé */
+.hb-he-card { background: #0f1012; border-radius: 18px; border: 1px solid var(--m-line); --c: var(--c-s); }
+.hb-he-card:nth-child(1) { --c: #64D2FF; } .hb-he-card:nth-child(2) { --c: #FFD60A; } .hb-he-card:nth-child(3) { --c: #5E5CE6; }
+.hb-he-card:nth-child(4) { --c: #FF375F; } .hb-he-card:nth-child(5) { --c: #FF9F0A; }
+.hb-he-card > span { color: var(--c); text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; }
+.hb-he-card .v b { font-family: var(--round); font-weight: 700; }
+.hb-he-card em.good { color: var(--nv2); }
+.hb-rc-ring { background: none; box-shadow: none; }
+.hb-rc-ring .hb-ring-bg { stroke: rgba(118,185,0,.18); stroke-width: 10; }
+.hb-rc-ring .hb-ring-fg { stroke: var(--nv); stroke-width: 10; }
+.hb-rc-ring.low .hb-ring-fg { stroke: #FF9F0A; } .hb-rc-ring.low .hb-ring-bg { stroke: rgba(255,159,10,.18); }
+.hb-rc-ring .hb-ring-num b { font-family: var(--round); font-weight: 700; font-size: 2.2rem; }
+.hb-rc-ring .hb-ring-num span { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.hb-rc-label { font-weight: 600; }
+.hb-rc-part span:first-child { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.hb-rc-bar { background: #202226; height: 6px; }
+.hb-rc-bar i { background: var(--nv); }
+@media (max-width: 520px) {
+  .hb { padding: 4px 0 18px; }
+  .hb-hero { grid-template-columns: 128px 1fr; gap: 14px; padding: 14px; }
+  .hb-rings { width: 128px; height: 128px; }
+  .hb-legend b { font-size: 20px; }
+  .hb-legend b i { font-size: 13px; }
+  .hb-tab-btn { font-size: 13px; padding: 8px 2px; }
+  .hb-sec { padding: 16px 14px; }
+  .hb-card { padding: 14px; }
+}
+
+.hb-date { order: 0; flex-basis: auto; text-align: left; margin: 0; }
+.hb-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.hb-head-row .hb-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-nav { flex-wrap: nowrap; gap: 6px; flex: none; padding-bottom: 4px; }
+.hb-round { font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.hb-cal { position: relative; overflow: hidden; padding: 0; cursor: pointer; }
+.hb-cal svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.hb-cal input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.hb-cal input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+#hb-today { color: var(--nv2); font-weight: 600; background: transparent; padding: 8px 6px; }
+#hb-next:disabled { opacity: .3; }
+@media (max-width: 520px) { .hb-head-row .hb-title { font-size: 1.9rem; } .hb-round { width: 34px; height: 34px; } }
+
+.hb-list { align-items: start; }
+@media (min-width: 700px) {
+  .hb-hero { grid-template-columns: auto auto 1fr; gap: 28px; padding: 22px 28px; }
+  .hb-rings { width: 170px; height: 170px; }
+  .hb-hero .hb-take { grid-column: auto; border: 0; padding: 0; text-align: right; align-self: center; font-size: 17px; }
+}
 </style>
 
 <div class="hb" id="ma-journee">
   <header class="hb-head" id="entete">
-    <div>
+    <div class="hb-date" id="hb-date">—</div>
+    <div class="hb-head-row">
+      <h1 class="hb-title" id="hb-title">Aujourd’hui</h1>
       <div class="hb-nav" id="hb-nav">
-        <button class="hb-btn hb-round" id="hb-prev" type="button" aria-label="Jour précédent">‹</button>
-        <div class="hb-date" id="hb-date">—</div>
-        <button class="hb-btn hb-round" id="hb-next" type="button" aria-label="Jour suivant">›</button>
-        <input class="hb-in hb-pick" id="hb-pick" type="date" min="2026-01-01" aria-label="Choisir un jour">
         <button class="hb-btn" id="hb-today" type="button" hidden>Aujourd’hui</button>
+        <button class="hb-btn hb-round" id="hb-prev" type="button" aria-label="Jour précédent">‹</button>
+        <label class="hb-btn hb-round hb-cal" title="Choisir un jour"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><input class="hb-pick" id="hb-pick" type="date" min="2026-01-01" aria-label="Choisir un jour"></label>
+        <button class="hb-btn hb-round" id="hb-next" type="button" aria-label="Jour suivant">›</button>
       </div>
-      <h1 class="hb-title" id="hb-title">Mes routines du jour</h1>
-      <p class="hb-take" id="hb-take">—</p>
-    </div>
-    <div class="hb-ring" id="hb-ring" aria-hidden="true">
-      <svg viewBox="0 0 120 120"><defs><linearGradient id="hb-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b8bdc3"/><stop offset="1" stop-color="#6f757c"/></linearGradient></defs><circle class="hb-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="4"/><circle class="hb-ring-fg" id="hb-ring-fg" cx="60" cy="60" r="50" fill="none" stroke-width="4" stroke-linecap="round"/></svg>
-      <div class="hb-ring-num"><b id="hb-count">—</b><span>atteints</span></div>
     </div>
   </header>
 
   <nav class="hb-tabs" id="hb-tabs" role="tablist" aria-label="Sections">
-    <button class="hb-tab-btn" type="button" role="tab" data-tab="jour" id="tab-btn-jour"><span class="lg">Journée</span><span class="sm">Jour</span></button>
+    <button class="hb-tab-btn" type="button" role="tab" data-tab="jour" id="tab-btn-jour">Jour</button>
     <button class="hb-tab-btn" type="button" role="tab" data-tab="seance" id="tab-btn-seance">Séance</button>
-    <button class="hb-tab-btn" type="button" role="tab" data-tab="muscles" id="tab-btn-muscles">Muscles</button>
-    <button class="hb-tab-btn" type="button" role="tab" data-tab="progression" id="tab-btn-progression"><span class="lg">Progression</span><span class="sm">Progrès</span></button>
+    <button class="hb-tab-btn" type="button" role="tab" data-tab="progres" id="tab-btn-progres">Progrès</button>
     <button class="hb-tab-btn" type="button" role="tab" data-tab="sante" id="tab-btn-sante">Santé</button>
   </nav>
 
   <div class="hb-tab" id="jour" role="tabpanel" aria-labelledby="tab-btn-jour">
+  <section class="hb-hero" id="hb-hero" aria-label="Résumé du jour">
+    <div class="hb-rings" id="hb-rings" aria-hidden="true">
+      <svg viewBox="0 0 140 140">
+        <circle class="bg p" cx="70" cy="70" r="60"/><circle class="fg p" id="rg-p" cx="70" cy="70" r="60"/>
+        <circle class="bg s" cx="70" cy="70" r="46"/><circle class="fg s" id="rg-s" cx="70" cy="70" r="46"/>
+        <circle class="bg h" cx="70" cy="70" r="32"/><circle class="fg h" id="rg-h" cx="70" cy="70" r="32"/>
+      </svg>
+    </div>
+    <div class="hb-legend">
+      <div class="lg p"><span>Protéines</span><b id="lg-p">—</b></div>
+      <div class="lg s"><span>Pas</span><b id="lg-s">—</b></div>
+      <div class="lg h"><span>Routines</span><b id="lg-h">—</b><em id="lg-h2"></em></div>
+    </div>
+    <p class="hb-take" id="hb-take"></p>
+  </section>
   <div class="hb-list dash-skeleton" id="habitudes" data-source="habitudes" role="group" aria-label="Routines du jour"></div>
   <section class="hb-sec" id="sept-jours">
     <div class="hb-sec-head">
@@ -611,20 +798,21 @@ button.hb-day { font-size: 10px; }
     </div>
     <div class="hb-days" id="hb-days"></div>
   </section>
-  <section class="hb-sec" id="regularite">
-    <div class="hb-sec-head">
-      <h2>Régularité · 13 semaines</h2>
-      <span class="hb-sub" id="hb-heat-sub"></span>
-    </div>
-    <div class="hb-heat-wrap">
-      <div class="hb-heat-dow"><span>lun</span><span></span><span>mer</span><span></span><span>ven</span><span></span><span>dim</span></div>
-      <div class="hb-heat" id="hb-heat"></div>
-      <div class="hb-heat-leg">moins <i style="background:#22262a"></i><i style="background:#3a3f45"></i><i style="background:#6b7178"></i><i style="background:#aab0b7"></i><i style="background:var(--m-ok)"></i> complet</div>
-    </div>
-  </section>
   </div>
 
   <div class="hb-tab" id="seance" role="tabpanel" aria-labelledby="tab-btn-seance" hidden>
+  <section class="hb-sec" id="seances-semaine">
+    <div class="hb-sec-head">
+      <h2>Séances de la semaine</h2>
+      <span class="hb-sub" id="hb-wk-count"></span>
+    </div>
+    <div class="hb-wk-goal">
+      <div class="hb-gauge" id="hb-wk-gauge"><i></i></div>
+      <span class="hb-sub" id="hb-wk-left"></span>
+    </div>
+    <div class="hb-strip" id="hb-wk" data-source="habitudes"></div>
+    <div class="hb-mix" id="hb-mix"></div>
+  </section>
   <section class="hb-sec" id="detail-seance">
     <div class="hb-sec-head">
       <h2>Détail de la séance</h2>
@@ -651,35 +839,9 @@ button.hb-day { font-size: 10px; }
     <button class="hb-btn hb-add" id="hb-hist-more" type="button" hidden>Voir plus</button>
   </section>
 
-  <section class="hb-sec" id="seances-semaine">
-    <div class="hb-sec-head">
-      <h2>Séances de la semaine</h2>
-      <span class="hb-sub" id="hb-wk-count"></span>
-    </div>
-    <div class="hb-wk-goal">
-      <div class="hb-gauge" id="hb-wk-gauge"><i></i></div>
-      <span class="hb-sub" id="hb-wk-left"></span>
-    </div>
-    <div class="hb-wk" id="hb-wk" data-source="habitudes"></div>
-    <div class="hb-mix" id="hb-mix"></div>
-  </section>
   </div>
 
-  <div class="hb-tab" id="muscles" role="tabpanel" aria-labelledby="tab-btn-muscles" hidden>
-  <section class="hb-sec" id="monitoring-muscles">
-    <div class="hb-sec-head">
-      <h2>Muscles travaillés</h2>
-      <span class="hb-sub" id="hb-mu-sub"></span>
-    </div>
-    <div class="hb-mu">
-      <div class="hb-body" id="hb-body"></div>
-      <div class="hb-mu-bars" id="hb-mu-bars"></div>
-    </div>
-    <div class="hb-note" id="hb-mu-note"></div>
-  </section>
-  </div>
-
-  <div class="hb-tab" id="progression-tab" role="tabpanel" aria-labelledby="tab-btn-progression" hidden>
+  <div class="hb-tab" id="progres-tab" role="tabpanel" aria-labelledby="tab-btn-progres" hidden>
   <section class="hb-sec" id="progression">
     <div class="hb-sec-head">
       <h2>Progression par exercice</h2>
@@ -691,6 +853,28 @@ button.hb-day { font-size: 10px; }
     <div class="hb-pr-mus">
       <span class="hb-sub">Muscles ciblés par cet exercice</span>
       <div class="hb-chips" id="hb-pr-mus"></div>
+    </div>
+  </section>
+  <section class="hb-sec" id="monitoring-muscles">
+    <div class="hb-sec-head">
+      <h2>Muscles travaillés</h2>
+      <span class="hb-sub" id="hb-mu-sub"></span>
+    </div>
+    <div class="hb-mu">
+      <div class="hb-body" id="hb-body"></div>
+      <div class="hb-mu-bars" id="hb-mu-bars"></div>
+    </div>
+    <div class="hb-note" id="hb-mu-note"></div>
+  </section>
+  <section class="hb-sec" id="regularite">
+    <div class="hb-sec-head">
+      <h2>Régularité · 13 semaines</h2>
+      <span class="hb-sub" id="hb-heat-sub"></span>
+    </div>
+    <div class="hb-heat-wrap">
+      <div class="hb-heat-dow"><span>lun</span><span></span><span>mer</span><span></span><span>ven</span><span></span><span>dim</span></div>
+      <div class="hb-heat" id="hb-heat"></div>
+      <div class="hb-heat-leg">moins <i style="background:#1c1e21"></i><i style="background:#233a0b"></i><i style="background:#3a620f"></i><i style="background:#569112"></i><i style="background:#76B900"></i> complet</div>
     </div>
   </section>
   </div>
@@ -1019,13 +1203,12 @@ dash.loader('sante_auto', {
     const data = dash.data('habitudes');
     const now = new Date();
     const selDate = parseKey(selKey());
-    document.getElementById('hb-date').textContent = selDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: selDate.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+    document.getElementById('hb-date').textContent = selKey() === todayKey() ? selDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Jour passé';
 
     if (data.status !== 'ok') {
       if (data.status === 'error' || data.status === 'missing') {
         list.classList.remove('dash-skeleton'); list.replaceChildren(el('div', 'hb-fail', 'Failed to load'));
       } else { list.replaceChildren(); list.classList.add('dash-skeleton'); }
-      document.getElementById('hb-count').textContent = '—';
       document.getElementById('hb-take').textContent = '—';
       return;
     }
@@ -1045,26 +1228,28 @@ dash.loader('sante_auto', {
     if (cards.some((c, i) => list.children[i] !== c) || list.children.length !== cards.length) list.replaceChildren(...cards);
     if (!listEntered && cards.length) { listEntered = true; list.classList.add('hb-enter'); setTimeout(() => list.classList.remove('hb-enter'), 900); }
 
-    // Anneau : part moyenne des objectifs
+    // Anneaux façon Forme : protéines, pas, routines (créatine, chien, séance)
     const shares = rows.map((r) => progress(r, d, selKey()));
-    const avg = shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : 0;
-    const n = shares.filter((s) => s >= 1).length, total = rows.length;
-    const C = 2 * Math.PI * 50;
-    const fg = document.getElementById('hb-ring-fg');
-    fg.setAttribute('stroke-dasharray', C.toFixed(1));
-    fg.setAttribute('stroke-dashoffset', (C * (1 - avg)).toFixed(1));
-    document.getElementById('hb-ring').classList.toggle('full', n === total && total > 0);
-    countTo(document.getElementById('hb-count'), n, (x) => x + '/' + total);
-
-    const left = rows.filter((r, i) => shares[i] < 1).map((r) => {
-      if (r.kind === 'gauge') return r.habit.toLowerCase() + ' (encore ' + nf.format(Number(r.goal) - cur(r, d, selKey())) + ' ' + r.unit + ')';
-      return r.habit.toLowerCase();
+    const n = shares.filter((x) => x >= 1).length, total = rows.length;
+    const rowP = rows.find((r) => r.id === 'proteines'), rowS = rows.find((r) => r.id === 'pas');
+    const others = rows.filter((r) => r !== rowP && r !== rowS);
+    const pP = rowP ? progress(rowP, d, selKey()) : 0, pS = rowS ? progress(rowS, d, selKey()) : 0;
+    const doneH = others.filter((r) => progress(r, d, selKey()) >= 1);
+    const pH = others.length ? doneH.length / others.length : 0;
+    [['rg-p', 60, pP], ['rg-s', 46, pS], ['rg-h', 32, pH]].forEach(([id, r, v]) => {
+      const c = 2 * Math.PI * r, e = document.getElementById(id);
+      e.setAttribute('stroke-dasharray', c.toFixed(1)); e.setAttribute('stroke-dashoffset', (c * (1 - Math.min(1, v))).toFixed(1));
+      e.classList.toggle('full', v >= 1);
     });
-    if (d.sport === REST) document.getElementById('hb-take').dataset.rest = '1'; else delete document.getElementById('hb-take').dataset.rest;
-    document.getElementById('hb-take').textContent = n === total
-      ? (isToday ? 'Journée bouclée, tous les objectifs sont atteints. Bravo !' : 'Journée complète : tous les objectifs ont été atteints.')
-      : (isToday ? 'Il reste : ' : 'Non atteint ce jour-là : ') + left.join(', ') + '.';
-    document.getElementById('hb-title').textContent = isToday ? 'Mes routines du jour' : 'Mes routines';
+    const lg = (id, v, goal, unit) => { const e = document.getElementById(id); e.replaceChildren(document.createTextNode(nf.format(v)), el('i', null, ' / ' + goal + (unit ? ' ' + unit : ''))); };
+    if (rowP) lg('lg-p', cur(rowP, d, selKey()), nf.format(Number(rowP.goal)), rowP.unit);
+    if (rowS) lg('lg-s', cur(rowS, d, selKey()), nf.format(Number(rowS.goal)), '');
+    lg('lg-h', doneH.length, String(others.length), '');
+    document.getElementById('lg-h2').textContent = others.map((r) => (progress(r, d, selKey()) >= 1 ? '✓ ' : '· ') + (r.id === 'sport' ? (d.sport || 'Séance') : r.habit.replace('Promener le ', ''))).join('   ');
+    const take = document.getElementById('hb-take');
+    take.textContent = n === total ? (isToday ? 'Journée bouclée. Bravo !' : 'Journée complète.') : n + ' objectif' + (n > 1 ? 's' : '') + ' sur ' + total + (isToday ? ' pour l’instant' : '');
+    take.classList.toggle('ok', n === total && total > 0);
+    { const t = selDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); document.getElementById('hb-title').textContent = isToday ? 'Aujourd’hui' : t.charAt(0).toUpperCase() + t.slice(1); }
     document.getElementById('hb-today').hidden = isToday;
     document.getElementById('hb-next').disabled = isToday;
     const pick = document.getElementById('hb-pick');
@@ -1073,7 +1258,7 @@ dash.loader('sante_auto', {
     drawHistoryList(rows);
     if (tab === 'sante') drawHealth();
     drawMuscles();
-    if (tab === 'progression') drawProgress();
+    if (tab === 'progres') drawProgress();
 
     drawWeek(rows, colors, now);
     drawHistory(rows, colors, now);
@@ -1094,26 +1279,19 @@ dash.loader('sante_auto', {
     const thisWeek = keyOf(monday) === keyOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7)));
     const counts = {}; let total = 0, rests = 0;
     const out = [];
+    const SHORT = { 'Push': 'Push', 'Pull': 'Pull', 'Legs': 'Legs', 'Upper body': 'Haut', 'Lower body': 'Bas' };
     for (let i = 0; i < 7; i++) {
       const dt = new Date(monday); dt.setDate(monday.getDate() + i);
       const k = keyOf(dt);
       const cur = days[k] && days[k][sport.id];
       if (cur && cur !== REST) { total++; counts[cur] = (counts[cur] || 0) + 1; }
       if (cur === REST) rests++;
-      const row = el('div', 'hb-wk-row' + (k === selKey() ? ' today' : '') + (dt > today ? ' future' : ''));
-      const lab = el('button', 'hb-wk-day'); lab.type = 'button'; lab.title = 'Voir ce jour';
-      lab.addEventListener('click', () => go(k));
-      lab.append(el('b', null, dt.toLocaleDateString('fr-FR', { weekday: 'long' })), el('span', null, dt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })));
-      const chips = el('div', 'hb-chips');
-      wopts.forEach((opt) => {
-        const c = el('button', chipCls(opt), opt); c.type = 'button';
-        c.setAttribute('aria-pressed', String(cur === opt));
-        c.setAttribute('aria-label', opt + ' le ' + dt.toLocaleDateString('fr-FR', { weekday: 'long' }));
-        c.addEventListener('click', () => { const dd = day(k); dd[sport.id] = dd[sport.id] === opt ? null : opt; draw(); save(0, k); });
-        chips.append(c);
-      });
-      row.append(lab, chips);
-      out.push(row);
+      const b = el('button', 'hb-dot' + (cur && cur !== REST ? ' on' : '') + (cur === REST ? ' rest' : '') + (k === selKey() ? ' sel' : '') + (dt > today ? ' future' : ''));
+      b.type = 'button'; b.disabled = dt > today;
+      b.setAttribute('aria-label', dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }) + ' : ' + (cur || 'rien de noté'));
+      b.addEventListener('click', () => go(k));
+      b.append(el('span', 'd', dt.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '')), el('span', 'c', cur ? (cur === REST ? '—' : (SHORT[cur] || cur)) : ''), el('span', 'n', String(dt.getDate())));
+      out.push(b);
     }
     wk.replaceChildren(...out);
     const WEEK_GOAL = 5;
@@ -1200,6 +1378,7 @@ dash.loader('sante_auto', {
   document.getElementById('hb-next').addEventListener('click', () => shift(1));
   document.getElementById('hb-today').addEventListener('click', () => go(null));
   const pickEl = document.getElementById('hb-pick');
+  pickEl.addEventListener('click', () => { try { pickEl.showPicker(); } catch (e) {} });
   pickEl.addEventListener('change', () => { if (pickEl.value && pickEl.validity.valid) go(pickEl.value); });
 
   // ---------- Détail de la séance ----------
@@ -1258,7 +1437,7 @@ dash.loader('sante_auto', {
         b.addEventListener('click', () => {
           ['series', 'reps', 'poids'].forEach((f) => { if (h.last[f] !== undefined && h.last[f] !== '') { ex[f] = h.last[f]; inputs[f].value = String(h.last[f]); } });
           ssSummary(); refresh(); save(800, k);
-          clearTimeout(ssTimer); ssTimer = setTimeout(() => { drawMuscles(); if (tab === 'progression') drawProgress(); }, 600);
+          clearTimeout(ssTimer); ssTimer = setTimeout(() => { drawMuscles(); if (tab === 'progres') drawProgress(); }, 600);
         });
         hint.append(b);
       }
@@ -1271,7 +1450,7 @@ dash.loader('sante_auto', {
       i.setAttribute('aria-label', ph); inputs[field] = i;
       i.addEventListener('input', () => {
         ex[field] = num ? (i.value === '' ? '' : Number(i.value)) : i.value;
-        ssSummary(); clearTimeout(ssTimer); ssTimer = setTimeout(() => { drawMuscles(); if (tab === 'progression') drawProgress(); }, 600); save(800, k);
+        ssSummary(); clearTimeout(ssTimer); ssTimer = setTimeout(() => { drawMuscles(); if (tab === 'progres') drawProgress(); }, 600); save(800, k);
       });
       return i;
     };
@@ -1490,9 +1669,9 @@ dash.loader('sante_auto', {
   const SVGNS = 'http://www.w3.org/2000/svg';
   const tip = el('div', 'hb-tip'); tip.hidden = true;
   const zoneFill = (v) => {
-    if (!v) return '#24282d';
-    if (v >= LOW) return v > HIGH ? '#e9f7ee' : '#b9f0c9';
-    return d3.interpolateRgb('#4a5057', '#dfe3e7')(Math.min(1, v / LOW));
+    if (!v) return '#1c1e21';
+    if (v >= LOW) return v > HIGH ? '#a6e85a' : '#76B900';
+    return d3.interpolateRgb('#1f2a12', '#4f8a17')(Math.min(1, v / LOW));
   };
   function drawMuscles() {
     const k = selKey(), keys = weekKeys(k);
@@ -1682,10 +1861,10 @@ dash.loader('sante_auto', {
       .call((g) => g.select('.domain').remove());
     const defs = svg.append('defs');
     const gr = defs.append('linearGradient').attr('id', 'hb-pr-grad').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
-    [[0, .26], [.25, .16], [.5, .08], [.75, .03], [1, 0]].forEach(([o, a]) => gr.append('stop').attr('offset', o).attr('style', `stop-color:#dfe3e7;stop-opacity:${a}`));
+    [[0, .26], [.25, .16], [.5, .08], [.75, .03], [1, 0]].forEach(([o, a]) => gr.append('stop').attr('offset', o).attr('style', `stop-color:#76B900;stop-opacity:${a}`));
     svg.append('path').datum(data).attr('fill', 'url(#hb-pr-grad)')
       .attr('d', d3.area().x((d) => x(d.date)).y0(H - 26).y1((d) => y(d[prMetric])));
-    const linePath = svg.append('path').datum(data).attr('fill', 'none').attr('stroke', '#e3e6ea').attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+    const linePath = svg.append('path').datum(data).attr('fill', 'none').attr('stroke', '#76B900').attr('stroke-width', 2.5).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
       .attr('d', d3.line().x((d) => x(d.date)).y((d) => y(d[prMetric])));
     if (prAnimate && !reduceMotion) {
       const L = linePath.node().getTotalLength ? linePath.node().getTotalLength() : 0;
@@ -1695,7 +1874,7 @@ dash.loader('sante_auto', {
     const bestV = d3.max(vals);
     svg.append('g').selectAll('circle').data(data).join('circle')
       .attr('cx', (d) => x(d.date)).attr('cy', (d) => y(d[prMetric])).attr('r', (d) => d[prMetric] === bestV ? 4.5 : 3)
-      .attr('fill', (d) => d[prMetric] === bestV ? '#b9f0c9' : '#121417').attr('stroke', (d) => d[prMetric] === bestV ? '#b9f0c9' : '#e3e6ea').attr('stroke-width', 1.5);
+      .attr('fill', (d) => d[prMetric] === bestV ? '#a6e85a' : '#111214').attr('stroke', (d) => d[prMetric] === bestV ? '#a6e85a' : '#76B900').attr('stroke-width', 1.5);
     // infobulle
     const ttip = el('div', 'hb-tip'); ttip.hidden = true; chart.append(ttip);
     const dot = svg.append('circle').attr('r', 5).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 1.5).style('display', 'none');
@@ -1838,12 +2017,12 @@ dash.loader('sante_auto', {
         if (kind === 'bar') {
           svg.append('g').selectAll('rect').data(have).join('rect')
             .attr('x', (p) => x(p.i) - 2.5).attr('width', 5).attr('y', (p) => y(p.v)).attr('height', (p) => Math.max(1, H - 3 - y(p.v))).attr('rx', 2)
-            .attr('fill', (p) => p.i === 29 ? '#b9f0c9' : '#8e949b');
+            .style('fill', (p) => p.i === 29 ? 'var(--c)' : '#3a3d42');
         } else {
-          svg.append('path').datum(have).attr('fill', 'none').attr('stroke', '#e3e6ea').attr('stroke-width', 1.6).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+          svg.append('path').datum(have).attr('fill', 'none').style('stroke', 'var(--c)').attr('stroke-width', 1.6).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
             .attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((p) => x(p.i)).y((p) => y(p.v)));
           const lp = have[have.length - 1];
-          svg.append('circle').attr('cx', x(lp.i)).attr('cy', y(lp.v)).attr('r', 2.5).attr('fill', '#b9f0c9');
+          svg.append('circle').attr('cx', x(lp.i)).attr('cy', y(lp.v)).attr('r', 3).style('fill', 'var(--c)');
         }
         card.append(svg.node(), el('em', null, '30 derniers jours'));
       }
@@ -1852,7 +2031,7 @@ dash.loader('sante_auto', {
   }
 
   // ---------- Onglets ----------
-  const TABS = { jour: 'jour', seance: 'seance', muscles: 'muscles', progression: 'progression-tab', sante: 'sante' };
+  const TABS = { jour: 'jour', seance: 'seance', progres: 'progres-tab', sante: 'sante' };
   let tab = 'jour';
   function showTab(t, link) {
     if (!TABS[t]) t = 'jour';
@@ -1863,8 +2042,7 @@ dash.loader('sante_auto', {
     panel.classList.remove('hb-enter'); void panel.offsetWidth; panel.classList.add('hb-enter');
     if (link !== false) dash.setLink(t);
     prAnimate = true;
-    if (t === 'progression') drawProgress();
-    if (t === 'muscles') { muAnimate = true; drawMuscles(); }
+    if (t === 'progres') { drawProgress(); muAnimate = true; drawMuscles(); }
     if (t === 'sante') drawHealth();
   }
   document.querySelectorAll('.hb-tab-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -1874,7 +2052,7 @@ dash.loader('sante_auto', {
     const nx = ks[(i + (ev.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length];
     showTab(nx); document.getElementById('tab-btn-' + nx).focus();
   });
-  showTab((() => { let t = 'jour'; try { t = localStorage.getItem('rt.tab') || 'jour'; } catch (e) {} return TABS[t] ? t : 'jour'; })(), false);
+  showTab((() => { let t = 'jour'; try { t = localStorage.getItem('rt.tab') || 'jour'; } catch (e) {} if (t === 'muscles' || t === 'progression') t = 'progres'; return TABS[t] ? t : 'jour'; })(), false);
 
   dash.onData(draw);
   let shown = todayKey();
@@ -2018,6 +2196,42 @@ body { margin: 0; background: #0c0d0f; color: #e9ebee; font-family: var(--font-a
 }
 @media (max-width: 340px) { .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .co-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; } }
+/* ---------- Thème Founders × Forme (coque) ---------- */
+body { background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif; }
+.rt-head .hb-title { margin-top: 4px; }
+.rt-head .hb-take { color: var(--m-mut); font-size: 14px; margin-top: 6px; }
+.rt-main { background: #76B900 !important; color: #000 !important; border: 0; box-shadow: none; font-weight: 700; }
+.rt-main:hover { background: #8fd14f !important; }
+.rt-rows { background: linear-gradient(180deg, #17181b, #111214); border-radius: 18px; }
+.rt-check { border-color: #4a4d53; }
+.rt-row.done .rt-check { background: #76B900; border-color: #76B900; box-shadow: 0 0 8px rgba(118,185,0,.5); }
+.rt-grp > h3 { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; color: #fff; }
+.rt-grp > h3 b { color: var(--m-mut); }
+.rt-grp.late > h3 { color: #FF9F0A; }
+.rt-tag { border: 0; background: #232529; border-radius: 999px; }
+.rt-tag.q { background: rgba(255,159,10,.18); color: #FFB340; }
+.rt-field span { font-size: 13px; }
+.rt-nav { background: rgba(18,19,21,.82); border-color: rgba(255,255,255,.08); border-radius: 22px; }
+.rt-nav button { text-transform: none; letter-spacing: 0; font-size: 10.5px; font-weight: 600; color: #8b8f96; }
+.rt-nav button[aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; color: #76B900; }
+.rt-nav button[aria-current="page"] svg { filter: drop-shadow(0 0 6px rgba(118,185,0,.55)); stroke-width: 2; }
+.rt-nav i { background: #FF375F; color: #fff; }
+.rt-nav i.warn { background: #FF9F0A; color: #000; }
+.co-view { --co-red: #FF453A; --co-slate: #232529; }
+.co-search { background: #1c1e21; box-shadow: none; }
+.co-search input { color: #fff; }
+.co-search input::placeholder { color: #8b8f96; }
+.co-mag svg { stroke: #8b8f96; }
+.co-search button { background: #34363b; color: #fff; }
+.co-block > h2 { text-transform: none; letter-spacing: -.01em; font-size: 19px; font-weight: 700; color: #fff; }
+.co-tile { border-radius: 16px; }
+.co-tile.cat { background: #1c1e21; }
+.co-tile.cat:hover { background: #26282c; }
+.co-sec-h { font-weight: 600; }
+.co-sheet { background: #141518; }
+.co-sh-ic { border-radius: 14px; }
+.co-snack button { color: #4f8a17; }
+.co-empty { border-color: #2a2c30; }
 </style>
 <div class="hb rt-view co-view" id="v-courses" hidden>
   <header class="co-head">
