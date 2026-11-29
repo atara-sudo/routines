@@ -751,6 +751,59 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
   .hb-rings { width: 170px; height: 170px; }
   .hb-hero .hb-take { grid-column: auto; border: 0; padding: 0; text-align: right; align-self: center; font-size: 17px; }
 }
+
+/* ---------- protéines par aliment ---------- */
+.hb-addfood { width: 100%; min-height: 46px; border-radius: 14px; background: var(--c) !important; color: #000 !important; font-weight: 700; font-size: 15px; }
+.hb-meals { display: grid; gap: 0; border-top: 1px solid var(--m-line); }
+.hb-meal { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 28px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--m-line); font-size: 14px; }
+.hb-meal .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.hb-meal .q { color: var(--m-mut); font-size: 12.5px; }
+.hb-meal b { font-family: var(--round); color: var(--c); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hb-meal-x { border: 0; background: none; color: var(--m-dim); font-size: 18px; cursor: pointer; padding: 0; width: 28px; height: 28px; border-radius: 50%; }
+.hb-meal-x:hover { color: #fff; background: #232529; }
+.fs-bg { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; color: #f2f3f5;
+  --c: #FF375F; --m-mut: #8b8f96; --m-dim: #5d6168; --m-line: rgba(255,255,255,.07); --round: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
+.fs-bg[hidden] { display: none; }
+.fs { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; box-sizing: border-box; background: #141518; border: 1px solid rgba(255,255,255,.1); border-bottom: 0; border-radius: 22px 22px 0 0;
+  padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(30px); opacity: 0; transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .18s; }
+.fs-bg.in .fs { transform: none; opacity: 1; }
+@media (min-width: 640px) { .fs-bg { align-items: center; } .fs { border-radius: 22px; border-bottom: 1px solid rgba(255,255,255,.1); } }
+.fs-grip { width: 38px; height: 5px; border-radius: 99px; background: #3a3d42; margin: 0 auto 10px; }
+.fs-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.fs-title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.fs-x { border: 0; background: #232529; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.fs .hb-in { width: 100%; box-sizing: border-box; text-align: left; font-size: 16px; padding: 12px 14px; background: #1f2124; border: 0; border-radius: 12px; color: #fff; }
+.fs-list { display: grid; margin: 10px 0 6px; }
+.fs-h { font-size: 13px; font-weight: 700; color: var(--m-mut); margin: 10px 0 4px; }
+.fs-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--m-line); background: none; color: inherit; font: inherit; padding: 11px 2px; cursor: pointer; }
+.fs-item:hover { background: rgba(255,255,255,.03); }
+.fs-item .t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fs-item b { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-item small { color: var(--m-mut); font-size: 12.5px; }
+.fs-item .g { color: var(--c); font-family: var(--round); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.fs-hint { color: var(--m-mut); font-size: 13px; line-height: 1.5; margin: 10px 2px; }
+.fs-off { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.fs-off[hidden] { display: none; }
+.fs-offmsg { color: var(--m-mut); font-size: 12.5px; }
+.fs-alt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--m-line); }
+.fs .hb-btn { border: 0; background: #232529; color: #fff; border-radius: 12px; font: inherit; font-size: 14px; padding: 10px 14px; cursor: pointer; }
+.fs .hb-btn:disabled { opacity: .5; }
+.fs-food { display: grid; gap: 3px; margin-bottom: 14px; }
+.fs-fname { font-size: 18px; font-weight: 700; }
+.fs-fsub { color: var(--m-mut); font-size: 13px; }
+.fs-row { display: flex; align-items: center; gap: 10px; }
+.fs-row .hb-in { font-family: var(--round); font-size: 24px; font-weight: 700; text-align: center; max-width: 160px; }
+.fs-row span { color: var(--m-mut); font-size: 18px; }
+.fs-portions { margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+.fs .hb-chip { border: 0; background: #232529; color: #e5e6e8; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; cursor: pointer; }
+.fs-total { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 6px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--c) 12%, #141518); }
+.fs-total span { color: var(--c); font-weight: 700; }
+.fs-total b { font-family: var(--round); font-size: 30px; font-weight: 800; color: #fff; }
+.fs-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.fs .fs-ok { background: var(--c); color: #000; font-weight: 700; padding: 12px 18px; }
+.fs-field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--m-mut); }
+.fs-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fs-step[hidden] { display: none; }
 </style>
 
 <div class="hb" id="ma-journee">
@@ -1105,6 +1158,222 @@ dash.loader('sante_auto', {
   // ---------- Cartes ----------
   // ajouts rapides de protéines : [nom, grammes]
   const FAVS = [['Shaker', 50], ['Skyr', 20], ['Œuf', 6], ['Poulet', 40]];
+  // ---------- Protéines par aliment ----------
+  // Valeurs pour 100 g (table Ciqual de l'Anses, arrondies) et portion par défaut [nom, grammes]
+  const FOOD_SRC = [
+    ['Blanc de poulet cuit', 31, '1 filet', 150], ['Poulet rôti', 27, '1 cuisse', 150], ['Escalope de dinde cuite', 30, '1 escalope', 120],
+    ['Steak haché 5 % cuit', 26, '1 steak', 100], ['Steak haché 15 % cuit', 24, '1 steak', 100], ['Bœuf grillé', 28, '1 pièce', 150],
+    ['Rôti de porc', 28, '1 tranche', 80], ['Filet mignon de porc', 29, '1 portion', 150], ['Veau cuit', 30, '1 escalope', 120],
+    ['Agneau cuit', 26, '1 portion', 150], ['Jambon blanc', 21, '1 tranche', 40], ['Jambon cru', 26, '1 tranche', 20],
+    ['Lardons', 16, '1 barquette', 100], ['Bacon', 15, '1 tranche', 15], ['Saucisse', 15, '1 saucisse', 100], ['Merguez', 15, '1 merguez', 60],
+    ['Kebab (viande)', 18, '1 portion', 150], ['Saumon cuit', 25, '1 pavé', 125], ['Saumon fumé', 22, '1 tranche', 30],
+    ['Thon en boîte', 26, '1 boîte égouttée', 110], ['Cabillaud cuit', 23, '1 filet', 150], ['Colin cuit', 22, '1 filet', 150],
+    ['Crevettes cuites', 24, '1 portion', 100], ['Sardines en boîte', 24, '1 boîte', 95], ['Maquereau', 21, '1 filet', 100],
+    ['Surimi', 8, '1 bâtonnet', 15], ['Moules cuites', 20, '1 portion', 200],
+    ['Œuf', 12.5, '1 œuf', 50], ['Blanc d’œuf', 10.5, '1 blanc', 33],
+    ['Lait demi-écrémé', 3.3, '1 verre', 250], ['Lait d’amande', 0.5, '1 verre', 250], ['Skyr', 10, '1 pot', 150],
+    ['Fromage blanc 0 %', 7.5, '1 pot', 100], ['Fromage blanc', 7, '1 pot', 100], ['Yaourt nature', 4, '1 pot', 125],
+    ['Yaourt grec', 6, '1 pot', 150], ['Petit-suisse', 9.5, '1 petit-suisse', 60], ['Cottage cheese', 11, '1 pot', 200],
+    ['Emmental', 28, '1 portion', 30], ['Comté', 27, '1 portion', 30], ['Parmesan', 33, '1 c. à soupe', 10], ['Mozzarella', 18, '1 boule', 125],
+    ['Feta', 15, '1 portion', 50], ['Camembert', 20, '1 portion', 30], ['Raclette (fromage)', 23, '1 tranche', 30], ['Chèvre', 18, '1 portion', 30],
+    ['Riz cuit', 2.7, '1 assiette', 200], ['Pâtes cuites', 5, '1 assiette', 200], ['Pâtes complètes cuites', 5.5, '1 assiette', 200],
+    ['Quinoa cuit', 4.4, '1 assiette', 180], ['Semoule cuite', 4, '1 assiette', 180], ['Pomme de terre cuite', 2, '1 pomme de terre', 150],
+    ['Frites', 3.5, '1 portion', 150], ['Patate douce cuite', 1.6, '1 portion', 150], ['Pain', 8.5, '1 tranche', 40],
+    ['Baguette', 9, '1/4 de baguette', 60], ['Pain complet', 9.5, '1 tranche', 40], ['Pain de mie', 8, '1 tranche', 25],
+    ['Wrap / tortilla', 8, '1 galette', 60], ['Flocons d’avoine', 13, '1 portion', 50], ['Céréales du petit-déjeuner', 8, '1 bol', 40],
+    ['Granola', 9, '1 bol', 50], ['Lentilles cuites', 9, '1 assiette', 200], ['Pois chiches cuits', 8.5, '1 assiette', 200],
+    ['Haricots rouges cuits', 8, '1 assiette', 200], ['Tofu', 13, '1 portion', 100], ['Tempeh', 19, '1 portion', 100], ['Houmous', 8, '1 c. à soupe', 30],
+    ['Brocoli cuit', 3, '1 portion', 150], ['Épinards cuits', 3, '1 portion', 150], ['Haricots verts cuits', 2, '1 portion', 150],
+    ['Petits pois cuits', 5.5, '1 portion', 150], ['Champignons', 2, '1 portion', 100], ['Maïs', 3, '1 portion', 100], ['Légumes (moyenne)', 1.5, '1 portion', 150],
+    ['Avocat', 2, '1/2 avocat', 80], ['Banane', 1.2, '1 banane', 120], ['Pomme', 0.3, '1 pomme', 150], ['Fruits rouges', 1, '1 portion', 100],
+    ['Amandes', 25, '1 poignée', 30], ['Noix', 15, '1 poignée', 30], ['Noix de cajou', 18, '1 poignée', 30], ['Cacahuètes', 26, '1 poignée', 30],
+    ['Beurre de cacahuète', 25, '1 c. à soupe', 15], ['Chocolat noir', 8, '1 carré', 10],
+    ['Whey', 78, '1 dose', 30], ['Caséine', 75, '1 dose', 30], ['Barre protéinée', 32, '1 barre', 60], ['Pancakes protéinés', 20, '1 pancake', 50],
+    ['Pizza', 10, '1 part', 120], ['Burger', 13, '1 burger', 200], ['Sandwich jambon-beurre', 11, '1 sandwich', 250],
+    ['Lasagnes', 8, '1 part', 300], ['Quiche lorraine', 10, '1 part', 150], ['Sushi / maki', 6, '6 pièces', 150], ['Salade composée', 5, '1 assiette', 300],
+  ];
+  const FOODS = FOOD_SRC.map(([nom, p100, pn, pg]) => ({ nom, p100, pn, pg, src: 'base' }));
+  const fnorm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const fslug = (s) => fnorm(s).replace(/ /g, '-').slice(0, 60);
+  const ST = () => window.Store || null;
+  const myFoods = () => { const S = ST(); return S ? S.list('aliments/').filter(([, d]) => d && d.nom).map(([id, d]) => Object.assign({ id, src: 'perso' }, d)) : []; };
+  const allFoods = () => { const m = new Map(FOODS.map((f) => [fnorm(f.nom), f])); myFoods().forEach((f) => m.set(fnorm(f.nom), f)); return Array.from(m.values()); };
+  const protOf = (f, grams) => Math.round((Number(f.p100) || 0) * grams / 10) / 10;
+  // « 200 g poulet », « 2 œufs », « poulet 150g » -> { q: texte, grams, count }
+  function parseFood(t) {
+    t = String(t || '').trim();
+    let m = t.match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|grammes?|kg|ml|cl|l)\b\s*(?:de |d’|d')?(.*)$/i) || t.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*(g|gr|grammes?|kg|ml|cl|l)$/i);
+    if (m) {
+      const num = (x) => Number(String(x).replace(',', '.'));
+      const [n, u, rest] = /^\d/.test(m[1]) ? [num(m[1]), m[2], m[3]] : [num(m[2]), m[3], m[1]];
+      const k = /^kg$|^l$/i.test(u) ? 1000 : /^cl$/i.test(u) ? 10 : 1;
+      return { q: rest.trim(), grams: n * k, count: null };
+    }
+    m = t.match(/^(\d+(?:[.,]\d+)?)\s+(.*)$/);
+    if (m) return { q: m[2].replace(/s$/, ''), grams: null, count: Number(m[1].replace(',', '.')) };
+    return { q: t, grams: null, count: null };
+  }
+  const recentFoods = () => {
+    const cnt = new Map();
+    Object.keys(days).forEach((k) => { const r = days[k] && days[k].repas; if (Array.isArray(r)) r.forEach((x) => { if (x.nom && x.p100) { const n = fnorm(x.nom); const e = cnt.get(n) || { f: { nom: x.nom, p100: x.p100, pn: x.pn, pg: x.pg, src: x.src === 'off' ? 'perso' : (x.src || 'base') }, n: 0, last: '' }; e.n++; if (k > e.last) { e.last = k; e.f.lastG = x.grams; } cnt.set(n, e); } }); });
+    return Array.from(cnt.values()).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 8).map((e) => e.f);
+  };
+  function addMeal(entry) {
+    const k = selKey(), d = day(k);
+    d.repas = (Array.isArray(d.repas) ? d.repas : []).concat(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }, entry));
+    const card = list.querySelector('.hb-card[data-id="proteines"]');
+    set('proteines', Math.round((Number(d.proteines) || 0) + (Number(entry.g) || 0)), card, 300);
+  }
+  function removeMeal(id) {
+    const d = day(selKey()); const r = Array.isArray(d.repas) ? d.repas : [];
+    const x = r.find((e) => e.id === id); if (!x) return;
+    d.repas = r.filter((e) => e.id !== id);
+    set('proteines', Math.max(0, Math.round((Number(d.proteines) || 0) - (Number(x.g) || 0))), null, 300);
+  }
+  function drawMeals(box, d) {
+    const r = Array.isArray(d.repas) ? d.repas : [];
+    box.hidden = !r.length;
+    box.replaceChildren(...r.map((x) => {
+      const row = el('div', 'hb-meal');
+      row.append(el('span', 'n', x.nom), el('span', 'q', x.qte || ''), el('b', null, nf.format(x.g) + ' g'));
+      const del = el('button', 'hb-meal-x', '×'); del.type = 'button'; del.setAttribute('aria-label', 'Retirer ' + x.nom);
+      del.addEventListener('click', () => removeMeal(x.id));
+      row.append(del); return row;
+    }));
+  }
+  // ----- fiche « Ajouter un aliment » -----
+  let fs = null;
+  function foodSheet() {
+    if (fs) return fs;
+    const bg = el('div', 'fs-bg'); bg.hidden = true; bg.id = 'fs';
+    bg.innerHTML = `<div class="fs" role="dialog" aria-modal="true" aria-label="Ajouter un aliment">
+      <div class="fs-grip"></div>
+      <div class="fs-head"><b class="fs-title">Ajouter un aliment</b><button type="button" class="fs-x" aria-label="Fermer">×</button></div>
+      <div class="fs-step fs-search">
+        <input class="hb-in fs-q" type="search" placeholder="Ex. 200 g poulet, 2 œufs, skyr…" autocomplete="off" enterkeyhint="search" aria-label="Aliment">
+        <div class="fs-list"></div>
+        <div class="fs-off"><button type="button" class="hb-btn fs-offbtn">Chercher dans les produits du commerce</button><span class="fs-offmsg"></span></div>
+        <div class="fs-alt"><button type="button" class="hb-btn fs-new">Créer un aliment</button><button type="button" class="hb-btn fs-direct">Saisir des grammes de protéines</button></div>
+      </div>
+      <form class="fs-step fs-qty" hidden>
+        <div class="fs-food"><b class="fs-fname"></b><span class="fs-fsub"></span></div>
+        <div class="fs-row"><input class="hb-in fs-g" type="number" min="0" step="1" inputmode="decimal" aria-label="Quantité en grammes"><span>g</span></div>
+        <div class="hb-chips fs-portions"></div>
+        <div class="fs-total"><span>Protéines</span><b class="fs-p">0 g</b></div>
+        <div class="fs-btns"><button type="button" class="hb-btn fs-back">Retour</button><button type="submit" class="hb-btn fs-ok">Ajouter</button></div>
+      </form>
+      <form class="fs-step fs-create" hidden>
+        <label class="fs-field"><span>Nom</span><input class="hb-in fs-cn" type="text" required></label>
+        <label class="fs-field"><span>Protéines pour 100 g (voir l’étiquette)</span><input class="hb-in fs-cp" type="number" min="0" max="100" step="0.1" inputmode="decimal" required></label>
+        <div class="fs-row2"><label class="fs-field"><span>Portion (facultatif)</span><input class="hb-in fs-cpn" type="text" placeholder="1 part"></label>
+          <label class="fs-field"><span>Poids de la portion (g)</span><input class="hb-in fs-cpg" type="number" min="0" step="1" inputmode="decimal" placeholder="150"></label></div>
+        <p class="fs-hint">Il sera mémorisé et proposé la prochaine fois, sur tous tes appareils.</p>
+        <div class="fs-btns"><button type="button" class="hb-btn fs-back">Retour</button><button type="submit" class="hb-btn fs-ok">Continuer</button></div>
+      </form>
+      <form class="fs-step fs-dir" hidden>
+        <label class="fs-field"><span>Ce que tu as mangé (facultatif)</span><input class="hb-in fs-dn" type="text" placeholder="Plat maison"></label>
+        <label class="fs-field"><span>Protéines (g)</span><input class="hb-in fs-dg" type="number" min="0" step="1" inputmode="decimal" required></label>
+        <div class="fs-btns"><button type="button" class="hb-btn fs-back">Retour</button><button type="submit" class="hb-btn fs-ok">Ajouter</button></div>
+      </form>
+    </div>`;
+    document.body.append(bg);
+    const $ = (c) => bg.querySelector(c);
+    let food = null, offRes = [], offFor = '', parsed = { q: '' };
+    const step = (n) => { ['search', 'qty', 'create', 'dir'].forEach((s) => { $('.fs-' + s).hidden = s !== n; }); $('.fs-title').textContent = n === 'create' ? 'Créer un aliment' : n === 'dir' ? 'Saisie directe' : 'Ajouter un aliment'; };
+    const close = () => { bg.classList.remove('in'); bg.hidden = true; };
+    const item = (f) => {
+      const b = el('button', 'fs-item'); b.type = 'button';
+      const t = el('span', 't'); t.append(el('b', null, f.nom), el('small', null, (f.brand ? f.brand + ' · ' : '') + nf.format(f.p100) + ' g / 100 g' + (f.src === 'perso' ? ' · perso' : f.src === 'off' ? ' · commerce' : '')));
+      const gq = parsed.grams || (parsed.count && f.pg ? parsed.count * f.pg : 0);
+      b.append(t, el('span', 'g', gq ? nf.format(protOf(f, gq)) + ' g' : f.pg ? f.pn + ' ≈ ' + nf.format(protOf(f, f.pg)) + ' g' : ''));
+      b.addEventListener('click', () => pick(f));
+      return b;
+    };
+    const render = () => {
+      parsed = parseFood($('.fs-q').value);
+      const q = fnorm(parsed.q);
+      const boxes = [];
+      if (!q) {
+        const rec = recentFoods();
+        if (rec.length) { boxes.push(el('div', 'fs-h', 'Récents')); rec.forEach((f) => boxes.push(item(f))); }
+        else boxes.push(el('p', 'fs-hint', 'Tape un aliment. Tu peux écrire directement la quantité : « 200 g poulet » ou « 2 œufs ».'));
+      } else {
+        const words = q.split(' ');
+        const hits = allFoods().map((f) => { const n = fnorm(f.nom); const sc = n === q ? 100 : n.startsWith(q) ? 50 : words.every((w) => n.includes(w)) ? 20 : words.some((w) => w.length > 2 && n.includes(w)) ? 5 : 0; return [sc + (f.src === 'perso' ? 3 : 0), f]; })
+          .filter(([sc]) => sc > 0).sort((a, b) => b[0] - a[0] || a[1].nom.localeCompare(b[1].nom, 'fr')).slice(0, 12).map(([, f]) => f);
+        hits.forEach((f) => boxes.push(item(f)));
+        if (offFor === q && offRes.length) { boxes.push(el('div', 'fs-h', 'Produits du commerce')); offRes.forEach((f) => boxes.push(item(f))); }
+        if (!hits.length && !(offFor === q && offRes.length)) boxes.push(el('p', 'fs-hint', 'Pas dans la liste. Cherche dans les produits du commerce, ou crée l’aliment.'));
+      }
+      $('.fs-list').replaceChildren(...boxes);
+      $('.fs-off').hidden = !q;
+      if (offFor !== q) $('.fs-offmsg').textContent = '';
+    };
+    function pick(f) {
+      food = f; step('qty');
+      $('.fs-fname').textContent = f.nom; $('.fs-fsub').textContent = (f.brand ? f.brand + ' · ' : '') + nf.format(f.p100) + ' g de protéines pour 100 g';
+      const g = parsed.grams || (parsed.count && f.pg ? parsed.count * f.pg : null) || f.lastG || f.pg || 100;
+      $('.fs-g').value = String(Math.round(g));
+      const ch = [];
+      if (f.pg) [1, 2, 3].forEach((n) => ch.push([n === 1 ? f.pn + ' (' + f.pg + ' g)' : n + ' × ' + f.pn.replace(/^1 /, ''), n * f.pg]));
+      [100, 200].forEach((v) => ch.push([v + ' g', v]));
+      $('.fs-portions').replaceChildren(...ch.map(([l, v]) => { const c = el('button', 'hb-chip', l); c.type = 'button'; c.addEventListener('click', () => { $('.fs-g').value = String(v); upd(); }); return c; }));
+      upd(); setTimeout(() => $('.fs-g').select(), 50);
+    }
+    const upd = () => { const g = Number($('.fs-g').value) || 0; const p = food ? protOf(food, g) : 0; $('.fs-p').textContent = nf.format(p) + ' g'; $('.fs-qty .fs-ok').textContent = 'Ajouter ' + nf.format(Math.round(p)) + ' g'; };
+    $('.fs-g').addEventListener('input', upd);
+    $('.fs-q').addEventListener('input', render);
+    $('.fs-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = $('.fs-list .fs-item'); if (first) first.click(); } });
+    $('.fs-x').addEventListener('click', close);
+    bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bg.hidden) close(); });
+    bg.querySelectorAll('.fs-back').forEach((b) => b.addEventListener('click', () => { step('search'); render(); }));
+    $('.fs-qty').addEventListener('submit', (e) => {
+      e.preventDefault(); const g = Number($('.fs-g').value) || 0; if (!food || !g) return;
+      const p = Math.round(protOf(food, g));
+      const np = food.pg && food.pn && g % food.pg === 0 ? g / food.pg : 0;
+      const qte = np ? (np === 1 ? food.pn : np + ' × ' + food.pn.replace(/^1 /, '')) : Math.round(g) + ' g';
+      addMeal({ nom: food.nom + (food.brand && food.nom.indexOf(food.brand) < 0 ? ' (' + food.brand + ')' : ''), qte, grams: Math.round(g), g: p, p100: food.p100, pn: food.pn || '', pg: food.pg || 0, src: food.src });
+      close();
+    });
+    $('.fs-new').addEventListener('click', () => { step('create'); $('.fs-cn').value = parsed.q ? parsed.q.charAt(0).toUpperCase() + parsed.q.slice(1) : ''; $('.fs-cp').value = ''; $('.fs-cpn').value = ''; $('.fs-cpg').value = ''; setTimeout(() => ($('.fs-cn').value ? $('.fs-cp') : $('.fs-cn')).focus(), 50); });
+    $('.fs-create').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nom = $('.fs-cn').value.trim(), p100 = Number(String($('.fs-cp').value).replace(',', '.'));
+      if (!nom || !(p100 >= 0)) return;
+      const pg = Number($('.fs-cpg').value) || 0, pn = $('.fs-cpn').value.trim() || (pg ? '1 portion' : '');
+      const f = { nom, p100, pn, pg };
+      const S = ST(); if (S) S.put('aliments/' + fslug(nom), f);
+      pick(Object.assign({ src: 'perso' }, f));
+    });
+    $('.fs-direct').addEventListener('click', () => { step('dir'); $('.fs-dn').value = parsed.q || ''; $('.fs-dg').value = ''; setTimeout(() => $('.fs-dg').focus(), 50); });
+    $('.fs-dir').addEventListener('submit', (e) => {
+      e.preventDefault(); const g = Math.round(Number(String($('.fs-dg').value).replace(',', '.')) || 0); if (!g) return;
+      addMeal({ nom: $('.fs-dn').value.trim() || 'Saisie directe', qte: '', g }); close();
+    });
+    $('.fs-offbtn').addEventListener('click', async () => {
+      const q = fnorm(parsed.q); if (!q) return;
+      const msg = $('.fs-offmsg'); msg.textContent = 'Recherche…'; $('.fs-offbtn').disabled = true;
+      try {
+        const u = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=20&lc=fr&cc=fr&fields=code,product_name,product_name_fr,brands,nutriments,serving_quantity,serving_size&search_terms=' + encodeURIComponent(parsed.q);
+        const r = await fetch(u); const j = await r.json();
+        offRes = (j.products || []).map((p) => {
+          const p100 = p.nutriments && Number(p.nutriments.proteins_100g);
+          const nom = (p.product_name_fr || p.product_name || '').trim();
+          if (!nom || !(p100 >= 0) || p.nutriments.proteins_100g === undefined) return null;
+          const sq = Number(p.serving_quantity) || 0;
+          return { nom, brand: String(p.brands || '').split(',')[0].trim(), p100: Math.round(p100 * 10) / 10, pn: sq ? '1 portion' : '', pg: sq ? Math.round(sq) : 0, src: 'off' };
+        }).filter(Boolean).slice(0, 12);
+        offFor = q;
+        msg.textContent = offRes.length ? '' : 'Aucun produit trouvé avec ses protéines. Tu peux créer l’aliment.';
+      } catch (err) { msg.textContent = 'Recherche impossible pour l’instant (réseau ?).'; }
+      $('.fs-offbtn').disabled = false; render();
+    });
+    fs = { open() { food = null; offRes = []; offFor = ''; $('.fs-q').value = ''; step('search'); render(); bg.hidden = false; requestAnimationFrame(() => bg.classList.add('in')); setTimeout(() => $('.fs-q').focus(), 80); } };
+    return fs;
+  }
+
+
   function buildCard(r) {
     const card = el('div', 'hb-card'); card.dataset.id = r.id; card.dataset.kind = r.kind;
     const top = el('div', 'hb-top');
@@ -1132,7 +1401,7 @@ dash.loader('sante_auto', {
       const qs = r.id === 'pas' ? [[null, 1000], [null, 2500]] : FAVS;
       qs.forEach(([lab, q]) => {
         const qb = el('button', 'hb-btn', (lab ? lab + ' ' : '') + '+' + nf.format(q)); qb.type = 'button'; qb.title = 'Ajouter ' + nf.format(q) + (r.id === 'pas' ? ' pas' : ' g de protéines');
-        qb.addEventListener('click', () => set(r.id, cur(r, day(selKey()), selKey()) + q, card, 400));
+        qb.addEventListener('click', () => { if (r.id === 'proteines') addMeal({ nom: lab, qte: 'raccourci', g: q }); else set(r.id, cur(r, day(selKey()), selKey()) + q, card, 400); });
         quick.append(qb);
       });
       minus.addEventListener('click', () => set(r.id, Math.max(0, cur(r, day(selKey()), selKey()) - step), card, 400));
@@ -1141,6 +1410,11 @@ dash.loader('sante_auto', {
       inp.addEventListener('blur', () => { inp.value = String(cur(r, day(selKey()), selKey())); });
       ctrl.append(minus, inp, plus, quick);
       card.append(val, g, ctrl);
+      if (r.id === 'proteines') {
+        const add = el('button', 'hb-btn hb-addfood', '+ Ajouter un aliment'); add.type = 'button'; add.addEventListener('click', () => foodSheet().open());
+        const meals = el('div', 'hb-meals'); meals.hidden = true;
+        card.insertBefore(add, ctrl); card.append(meals);
+      }
       if (r.id === 'pas') { const sync = el('div', 'hb-sync'); sync.dataset.source = 'pas_auto'; card.append(sync);
         const sb = el('button', 'hb-btn hb-syncbtn', 'Synchroniser mes pas'); sb.type = 'button'; sb.addEventListener('click', () => { if (window.RT) window.RT.runShortcut(); }); card.append(sb); }
     } else if (r.kind === 'choice') {
@@ -1173,6 +1447,7 @@ dash.loader('sante_auto', {
       card.querySelector('.hb-gauge i').style.width = (p * 100) + '%';
       const inp = card.querySelector('.hb-in');
       if (inp !== document.activeElement) inp.value = String(v);
+      const meals = card.querySelector('.hb-meals'); if (meals) drawMeals(meals, d);
       const sync = card.querySelector('.hb-sync');
       if (sync) {
         const a = AUTO[selKey()], st = dash.data('pas_auto').status;
