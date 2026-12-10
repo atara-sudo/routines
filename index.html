@@ -45,6 +45,7 @@
     docs: cache.docs || {},
     pas: cache.pas || [],
     sante: cache.sante || [],
+    whoop: cache.whoop || [],
     since: cache.since || 0,
     role: cache.role || null,
     lastOk: cache.lastOk || 0,
@@ -63,7 +64,7 @@
     persist(now) {
       const save = () => {
         LS.set('rt.queue', this.queue);
-        LS.set('rt.cache', { docs: this.docs, pas: this.pas, sante: this.sante, since: this.since, role: this.role, lastOk: this.lastOk });
+        LS.set('rt.cache', { docs: this.docs, pas: this.pas, sante: this.sante, whoop: this.whoop, since: this.since, role: this.role, lastOk: this.lastOk });
       };
       clearTimeout(persistTimer);
       if (now) save(); else persistTimer = setTimeout(save, 250);
@@ -72,7 +73,7 @@
     setCfg(c) { this.cfg = c; if (c) LS.set('rt.cfg', c); else LS.del('rt.cfg'); },
     reset() {
       ['rt.cfg', 'rt.cache', 'rt.queue'].forEach((k) => LS.del(k));
-      this.cfg = null; this.docs = {}; this.queue = {}; this.pas = []; this.sante = []; this.since = 0; this.role = null; this.loaded = false;
+      this.cfg = null; this.docs = {}; this.queue = {}; this.pas = []; this.sante = []; this.whoop = []; this.since = 0; this.role = null; this.loaded = false;
     },
     async sync() {
       if (!this.cfg) return false;
@@ -104,6 +105,7 @@
         this.role = res.role || this.role;
         if (res.pas) this.pas = res.pas;
         if (res.sante) this.sante = res.sante;
+        if (res.whoop) this.whoop = res.whoop;
         this.loaded = true; this.lastOk = Date.now();
         this.persist(true);
         this.setState('ok');
@@ -181,7 +183,7 @@
     onData(f) { cbs.push(f); f(); },
     data(id) {
       if (id === 'habitudes') return { status: 'ok', data: HAB };
-      const raw = id === 'pas_auto' ? Store.pas : Store.sante;
+      const raw = id === 'pas_auto' ? Store.pas : id === 'whoop_auto' ? Store.whoop : Store.sante;
       if (!Store.loaded) return { status: 'loading', data: [] };
       if (!memo[id] || memo[id].raw !== raw) {
         try { memo[id] = { raw, out: { status: 'ok', data: loaders[id]({ answer: { values: raw } }).rows } }; }
@@ -976,6 +978,26 @@ dash.loader('pas_auto', {
       maj: v[2] == null ? '' : String(v[2]),
     }));
     return { columns: ['date', 'pas', 'maj'], rows };
+  },
+});
+dash.loader('whoop_auto', {
+  description: 'La plage du Google Sheet « Whoop » en lignes date / recovery / hrv_ms / fc_repos / spo2 / temp_peau / sommeil_h / perf_sommeil / strain / kcal / maj.',
+  fn: ({ answer }) => {
+    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
+    const values = (a && a.values) || [];
+    const num = (v) => {
+      if (v == null || String(v).trim() === '') return null;
+      const n = Number(String(v).replace(/[\s\u202f\u00a0]/g, '').replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+    const cols = ['date', 'recovery', 'hrv_ms', 'fc_repos', 'spo2', 'temp_peau', 'sommeil_h', 'perf_sommeil', 'strain', 'kcal', 'maj'];
+    const rows = values.slice(1).filter((v) => v && v[0]).map((v) => {
+      const r = { date: String(v[0]).slice(0, 10) };
+      cols.slice(1, 10).forEach((c, i) => { r[c] = num(v[i + 1]); });
+      r.maj = v[10] == null ? '' : String(v[10]);
+      return r;
+    });
+    return { columns: cols, rows };
   },
 });
 dash.loader('sante_auto', {
@@ -2207,10 +2229,46 @@ dash.loader('sante_auto', {
     ['calories_actives', 'Calories actives', 'kcal', 0, 'bar', 'up'],
   ];
   // Score de récupération : sommeil (45) + FC au repos vs ta base des 14 jours (35) + charge de la veille (20)
+  // Récupération WHOOP du jour : score officiel WHOOP (vert ≥ 67, jaune 34–66, rouge ≤ 33)
+  function drawWhoop(k, shiftK) {
+    const ws = dash.data('whoop_auto');
+    if (ws.status !== 'ok' || !ws.data.length) return false;
+    const wb = new Map(ws.data.map((r) => [r.date, r]));
+    const w = wb.get(k);
+    if (!w || w.recovery == null) return false;
+    const score = Math.round(w.recovery);
+    const C = 2 * Math.PI * 50, fg = document.getElementById('hb-rc-fg');
+    fg.setAttribute('stroke-dasharray', C.toFixed(1)); fg.setAttribute('stroke-dashoffset', (C * (1 - score / 100)).toFixed(1));
+    const ring = document.getElementById('hb-rc-ring'); ring.classList.toggle('ok', score >= 67); ring.classList.toggle('low', score < 34);
+    countTo(document.getElementById('hb-rc-n'), score, (x) => String(x));
+    document.getElementById('hb-rc-label').textContent = score >= 67 ? 'Recovery verte : tu peux pousser fort.' : score >= 34 ? 'Recovery jaune : séance normale, sans forcer.' : 'Recovery rouge : séance légère ou repos.';
+    document.getElementById('hb-rc-sub').textContent = 'WHOOP · ' + parseKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + (w.maj ? ' · ' + w.maj : '');
+    const base = (id) => {
+      const v = [];
+      for (let i = 1; i <= 14; i++) { const r = wb.get(shiftK(-i)); if (r && r[id] > 0) v.push(r[id]); }
+      return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
+    const delta = (v, avg, dec, unit) => avg == null ? '' : ' (' + (v - avg >= 0 ? '+' : '−') + new Intl.NumberFormat('fr-FR', { maximumFractionDigits: dec }).format(Math.abs(v - avg)) + ')';
+    const clamp = (x) => Math.max(4, Math.min(100, x));
+    const parts = [];
+    if (w.hrv_ms > 0) { const avg = base('hrv_ms'); parts.push({ label: 'VFC', w: avg ? clamp(50 + (w.hrv_ms / avg - 1) * 200) : 50, txt: Math.round(w.hrv_ms) + ' ms' + delta(w.hrv_ms, avg, 0) }); }
+    if (w.fc_repos > 0) { const avg = base('fc_repos'); parts.push({ label: 'FC au repos', w: avg ? clamp(50 - (w.fc_repos / avg - 1) * 300) : 50, txt: Math.round(w.fc_repos) + ' bpm' + delta(w.fc_repos, avg, 0) }); }
+    if (w.sommeil_h > 0) parts.push({ label: 'Sommeil', w: clamp(w.perf_sommeil != null ? w.perf_sommeil : w.sommeil_h / 8 * 100), txt: Math.floor(w.sommeil_h) + ' h ' + pad(Math.round((w.sommeil_h % 1) * 60)) + (w.perf_sommeil != null ? ' · ' + Math.round(w.perf_sommeil) + ' %' : '') });
+    if (w.strain != null) parts.push({ label: 'Strain', w: clamp(w.strain / 21 * 100), txt: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(w.strain) + ' / 21' });
+    document.getElementById('hb-rc-parts').replaceChildren(...parts.map((p) => {
+      const d = el('div', 'hb-rc-part'); const bar = el('div', 'hb-rc-bar'); const i = el('i'); i.style.width = Math.round(p.w) + '%'; bar.append(i);
+      d.append(el('span', null, p.label), bar, el('b', null, p.txt)); return d;
+    }));
+    let debt = 0, nights = 0;
+    for (let i = 0; i < 7; i++) { const r = wb.get(shiftK(-i)); if (r && r.sommeil_h > 0) { nights++; debt += Math.max(0, 7.5 - r.sommeil_h); } }
+    document.getElementById('hb-rc-debt').textContent = nights ? 'Dette de sommeil sur 7 jours : ' + fmtKg(Math.round(debt * 10) / 10) + ' h (objectif 7 h 30, ' + nights + (nights > 1 ? ' nuits' : ' nuit') + ' mesurée' + (nights > 1 ? 's' : '') + ' par WHOOP).' : '';
+    return true;
+  }
   function drawRecup(by) {
     const sec = document.getElementById('hb-recup');
     const k = selKey();
     const shiftK = (n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
+    if (drawWhoop(k, shiftK)) { sec.hidden = false; return; }
     const cur = by.get(k) || {};
     const parts = [];
     const sleep = cur.sommeil_h > 0 ? cur.sommeil_h : null;
@@ -3013,7 +3071,7 @@ body { background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro
   $('rg-mylink').addEventListener('click', () => shareLink(linkFor(S.cfg.k), 'Routines'));
   $('rg-invite').addEventListener('click', () => { const k = $('rg-kf').value.trim(); if (!k) { toast('Colle d’abord la clé foyer.'); return; } LS.set('rt.kf', k); shareLink(linkFor(k), 'Courses et tâches'); });
   $('rg-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ exporte: new Date().toISOString(), docs: S.docs, pas: S.pas, sante: S.sante }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ exporte: new Date().toISOString(), docs: S.docs, pas: S.pas, sante: S.sante, whoop: S.whoop }, null, 2)], { type: 'application/json' });
     const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'routines-' + today() + '.json'; document.body.append(a); a.click(); a.remove();
   });
   $('rg-logout').addEventListener('click', () => {
