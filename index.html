@@ -2482,7 +2482,7 @@ dash.loader('sante_auto', {
     volleyball: 'Volley', rugby: 'Rugby', golf: 'Golf', skiing: 'Ski', snowboarding: 'Snowboard', 'jumping-rope': 'Corde à sauter', dance: 'Danse', crossfit: 'CrossFit',
     'dog-walking': 'Promenade du chien', 'barry-s': 'Barry’s', sauna: 'Sauna', 'ice-bath': 'Bain froid', 'manual-labor': 'Travail physique', 'assault-bike': 'Assault bike',
   };
-  const sportFr = (s) => { const k = String(s || '').toLowerCase().trim(); if (!k) return 'Activité'; if (SPORTS[k]) return SPORTS[k]; const t = k.replace(/[-_]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const sportFr = (s) => { const k = String(s || '').toLowerCase().trim().replace(/_/g, '-'); if (!k) return 'Activité'; if (SPORTS[k]) return SPORTS[k]; const base = k.replace(/-(msk|v\d+)$/, ''); if (SPORTS[base]) return SPORTS[base]; const t = k.replace(/[-_]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
   const ZONES = ['#2f3338', '#4a4f55', '#6f757c', '#a5abb2', '#e3e6ea', '#c9a35a'];
   const whoopRows = () => { const ws = dash.data('whoop_auto'); return ws.status === 'ok' ? ws.data : []; };
   const whoopWorkouts = (k) => {
