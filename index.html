@@ -46,6 +46,9 @@
     pas: cache.pas || [],
     sante: cache.sante || [],
     whoop: cache.whoop || [],
+    whoopSeances: cache.whoopSeances || [],
+    whoopProfil: cache.whoopProfil || null,
+    whoopInfo: cache.whoopInfo || null,
     since: cache.since || 0,
     role: cache.role || null,
     lastOk: cache.lastOk || 0,
@@ -64,7 +67,7 @@
     persist(now) {
       const save = () => {
         LS.set('rt.queue', this.queue);
-        LS.set('rt.cache', { docs: this.docs, pas: this.pas, sante: this.sante, whoop: this.whoop, since: this.since, role: this.role, lastOk: this.lastOk });
+        LS.set('rt.cache', { docs: this.docs, pas: this.pas, sante: this.sante, whoop: this.whoop, whoopSeances: this.whoopSeances, whoopProfil: this.whoopProfil, whoopInfo: this.whoopInfo, since: this.since, role: this.role, lastOk: this.lastOk });
       };
       clearTimeout(persistTimer);
       if (now) save(); else persistTimer = setTimeout(save, 250);
@@ -73,7 +76,7 @@
     setCfg(c) { this.cfg = c; if (c) LS.set('rt.cfg', c); else LS.del('rt.cfg'); },
     reset() {
       ['rt.cfg', 'rt.cache', 'rt.queue'].forEach((k) => LS.del(k));
-      this.cfg = null; this.docs = {}; this.queue = {}; this.pas = []; this.sante = []; this.whoop = []; this.since = 0; this.role = null; this.loaded = false;
+      this.cfg = null; this.docs = {}; this.queue = {}; this.pas = []; this.sante = []; this.whoop = []; this.whoopSeances = []; this.whoopProfil = null; this.whoopInfo = null; this.since = 0; this.role = null; this.loaded = false;
     },
     async sync() {
       if (!this.cfg) return false;
@@ -106,6 +109,9 @@
         if (res.pas) this.pas = res.pas;
         if (res.sante) this.sante = res.sante;
         if (res.whoop) this.whoop = res.whoop;
+        if (res.whoop_seances) this.whoopSeances = res.whoop_seances;
+        if ('whoop_profil' in res) this.whoopProfil = res.whoop_profil || null;
+        if ('whoop_info' in res) this.whoopInfo = res.whoop_info || null;
         this.loaded = true; this.lastOk = Date.now();
         this.persist(true);
         this.setState('ok');
@@ -183,7 +189,7 @@
     onData(f) { cbs.push(f); f(); },
     data(id) {
       if (id === 'habitudes') return { status: 'ok', data: HAB };
-      const raw = id === 'pas_auto' ? Store.pas : id === 'whoop_auto' ? Store.whoop : Store.sante;
+      const raw = id === 'pas_auto' ? Store.pas : id === 'whoop_auto' ? Store.whoop : id === 'whoop_seances' ? Store.whoopSeances : Store.sante;
       if (!Store.loaded) return { status: 'loading', data: [] };
       if (!memo[id] || memo[id].raw !== raw) {
         try { memo[id] = { raw, out: { status: 'ok', data: loaders[id]({ answer: { values: raw } }).rows } }; }
@@ -511,6 +517,80 @@ button.hb-day:hover .hb-bar, button.hb-wk-day:hover b { box-shadow: 0 0 0 1px va
 .hb-rc-part b { font-weight: 400; color: var(--m-fg); font-variant-numeric: tabular-nums; font-size: 12px; }
 .hb-rc-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
 .hb-rc-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6f757c, #e3e6ea); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+/* ---------- WHOOP ---------- */
+.hb { --w-awake: #5a6068; --w-light: #8e949b; --w-deep: #e3e6ea; --w-rem: #b9f0c9; --w-amber: #c9a35a; }
+.hb-rc-cal { display: inline-block; margin-top: 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .14em; color: var(--w-amber); border: 1px solid rgba(201,163,90,.35); border-radius: 7px; padding: 3px 8px; }
+.hb-wq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 14px 0; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.hb-wq[hidden] { display: none; }
+.hb-wq-pill { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--m-line); min-width: 0;
+  background: linear-gradient(180deg, var(--m-card), var(--m-card2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); transition: border-color .2s; }
+.hb-wq:hover .hb-wq-pill { border-color: var(--m-line2); }
+.hb-wq-pill span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .16em; color: var(--m-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-wq-pill b { font-weight: 300; font-size: 1.45rem; letter-spacing: -.02em; color: var(--m-hi); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.hb-wq-pill b small { font-size: 11px; color: var(--m-mut); margin-left: 3px; letter-spacing: 0; }
+.hb-wq-pill em { font-style: normal; font-size: 10.5px; color: var(--m-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-wq-pill.ok b { color: var(--m-ok); text-shadow: 0 0 10px rgba(185,240,201,.35); }
+.hb-wq-pill.mid b { color: #e4d39a; }
+.hb-wq-pill.low b { color: var(--w-amber); }
+.hb-rc-ring:not(.ok):not(.low) .hb-ring-fg { stroke: #d9dde2; }
+.hb-rc-ring.wy:not(.ok):not(.low) .hb-ring-fg { stroke: #e4d39a; }
+.hb-wst-ring .hb-ring-fg { stroke: #d9dde2; }
+.hb-wst-ring.hi .hb-ring-fg { stroke: var(--m-ok); filter: drop-shadow(0 0 4px rgba(185,240,201,.45)); }
+.hb-wempty > :not(.hb-sec-head):not(.hb-wempty-note) { display: none !important; }
+.hb-wempty-note { color: var(--m-mut); font-size: 13px; line-height: 1.6; }
+
+.hb-wsl-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hb-wsl-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hb-wsl-main b { font-weight: 300; font-size: 2.3rem; line-height: 1; letter-spacing: -.03em; color: var(--m-hi); font-variant-numeric: tabular-nums; }
+.hb-wsl-main span { color: var(--m-mut); font-size: 13px; }
+.hb-wsl-clock { color: var(--m-mut); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.hb-wsl-clock b { color: var(--m-fg); font-weight: 400; }
+.hb-stages { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin-top: 18px; background: rgba(255,255,255,.05); box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.hb-stages i { display: block; height: 100%; min-width: 2px; transition: flex-grow .9s cubic-bezier(.2,.8,.2,1); }
+.hb-stages i + i { box-shadow: -1px 0 0 rgba(0,0,0,.55); }
+.hb-stage-leg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); gap: 10px 14px; margin-top: 12px; }
+.hb-stage-leg div { display: grid; grid-template-columns: 10px 1fr; column-gap: 8px; align-items: center; font-size: 11px; color: var(--m-mut); }
+.hb-stage-leg div i { width: 10px; height: 10px; border-radius: 3px; grid-row: span 2; }
+.hb-stage-leg div span { text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+.hb-stage-leg div b { font-weight: 400; color: var(--m-fg); font-variant-numeric: tabular-nums; font-size: 12px; }
+.hb-wstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.2rem), 1fr)); gap: 8px; margin-top: 16px; }
+.hb-wstat { border: 1px solid var(--m-line); border-radius: 12px; padding: 10px 12px; background: rgba(0,0,0,.18); display: grid; gap: 4px; min-width: 0; }
+.hb-wstat span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .14em; color: var(--m-mut); white-space: nowrap; overflow: hidden; line-height: 1.7; text-overflow: ellipsis; }
+.hb-wstat b { font-weight: 300; font-size: 1.25rem; color: var(--m-hi); font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+.hb-wstat b small { font-size: 11px; color: var(--m-mut); margin-left: 3px; }
+.hb-wneed { margin-top: 14px; font-size: 12px; color: var(--m-mut); line-height: 1.6; }
+.hb-wneed b { color: var(--m-fg); font-weight: 400; font-variant-numeric: tabular-nums; }
+.hb-wst-top { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; }
+.hb-wst-top .hb-wstats { margin-top: 0; }
+.hb-wst-top[hidden] { display: none; }
+@media (max-width: 520px) { .hb-wst-top { grid-template-columns: 1fr; justify-items: center; } .hb-wst-top .hb-wstats { width: 100%; } }
+.hb-wst-ring { position: relative; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #2a2e33, #15171a 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px var(--m-line); }
+.hb-wst-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hb-wst-ring .hb-ring-fg { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+.hb-wst-ring .hb-ring-num b { font-size: 1.7rem; }
+.hb-wk-list { display: grid; gap: 10px; margin-top: 16px; }
+.hb-wk-list:empty { display: none; }
+.hb-wo { border: 1px solid var(--m-line); border-radius: 14px; padding: 14px; background: rgba(0,0,0,.18); display: grid; gap: 10px; min-width: 0; }
+.hb-wo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hb-wo-head b { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .14em; color: var(--m-hi); }
+.hb-wo-head span { font-size: 11px; color: var(--m-mut); font-variant-numeric: tabular-nums; }
+.hb-wo-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
+.hb-wo-kpis span { font-size: 11px; color: var(--m-mut); border: 1px solid var(--m-line); border-radius: 8px; padding: 4px 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hb-wo-kpis span b { color: var(--m-hi); font-weight: 500; }
+.hb-zones { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.05); }
+.hb-zones i { display: block; height: 100%; }
+.hb-zone-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10px; color: var(--m-dim); font-variant-numeric: tabular-nums; }
+.hb-zone-leg span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hb-zone-leg i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.hb-wo-note { font-size: 11px; color: var(--m-dim); }
+.hb-ss-whoop { display: grid; gap: 0; margin-bottom: 14px; }
+.hb-ss-whoop[hidden] { display: none; }
+.hb-ss-whoop .hb-wk-list { margin-top: 8px; }
+.hb-wprof { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.hb-wprof:empty { display: none; }
+.hb-wprof span { font-size: 11px; color: var(--m-mut); border: 1px solid var(--m-line); border-radius: 8px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.hb-wprof span b { color: var(--m-hi); font-weight: 500; }
+#hb-wtr-miss { margin-top: 12px; }
 .hb-quick .hb-btn { font-size: 11px; padding: 5px 10px; }
 
 /* --- iPhone / petits écrans --- */
@@ -880,6 +960,7 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
     </div>
     <p class="hb-take" id="hb-take"></p>
   </section>
+  <button type="button" class="hb-wq" id="hb-wq" hidden aria-label="Voir le détail WHOOP dans l’onglet Santé"></button>
   <div class="hb-list dash-skeleton" id="habitudes" data-source="habitudes" role="group" aria-label="Routines du jour"></div>
   <section class="hb-sec" id="sept-jours">
     <div class="hb-sec-head">
@@ -936,6 +1017,10 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
       <span class="hb-sub" id="hb-ss-sum"></span>
     </div>
     <div class="hb-ss-past" id="hb-ss-past" hidden></div>
+    <div class="hb-ss-whoop" id="hb-ss-whoop" hidden>
+      <span class="hb-sub">Activités WHOOP ce jour-là</span>
+      <div class="hb-wk-list" id="hb-ss-whoop-list"></div>
+    </div>
     <div class="hb-ss-tools">
       <div class="hb-chips" id="hb-ss-types" role="group" aria-label="Type de séance"></div>
       <span class="hb-sub" id="hb-ss-type"></span>
@@ -1011,12 +1096,48 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
       </div>
     </div>
   </section>
+  <section class="hb-sec" id="hb-wsl" hidden>
+    <div class="hb-sec-head">
+      <h2>Sommeil</h2>
+      <span class="hb-sub" id="hb-wsl-sub"></span>
+    </div>
+    <div class="hb-wsl-top">
+      <div class="hb-wsl-main"><b id="hb-wsl-h">—</b><span id="hb-wsl-need"></span></div>
+      <div class="hb-wsl-clock" id="hb-wsl-clock"></div>
+    </div>
+    <div class="hb-gauge" id="hb-wsl-gauge"><i></i></div>
+    <div class="hb-stages" id="hb-wsl-stages" aria-label="Phases de sommeil"></div>
+    <div class="hb-stage-leg" id="hb-wsl-leg"></div>
+    <div class="hb-wstats" id="hb-wsl-stats"></div>
+    <div class="hb-wneed" id="hb-wsl-needd"></div>
+  </section>
+  <section class="hb-sec" id="hb-wst" hidden>
+    <div class="hb-sec-head">
+      <h2>Effort</h2>
+      <span class="hb-sub" id="hb-wst-sub"></span>
+    </div>
+    <div class="hb-wst-top">
+      <div class="hb-wst-ring" id="hb-wst-ring"><svg viewBox="0 0 120 120"><circle class="hb-ring-bg" cx="60" cy="60" r="50" fill="none" stroke-width="4"/><circle class="hb-ring-fg" id="hb-wst-fg" cx="60" cy="60" r="50" fill="none" stroke-width="4" stroke-linecap="round"/></svg>
+        <div class="hb-ring-num"><b id="hb-wst-n">—</b><span>sur 21</span></div></div>
+      <div class="hb-wstats" id="hb-wst-stats"></div>
+    </div>
+    <div class="hb-wk-list" id="hb-wst-list"></div>
+  </section>
   <section class="hb-sec" id="sante-jour">
     <div class="hb-sec-head">
       <h2>Santé du jour</h2>
       <span class="hb-sub" id="hb-he-sync"></span>
     </div>
     <div class="hb-he" id="hb-he" data-source="sante_auto"></div>
+  </section>
+  <section class="hb-sec" id="hb-wtr" hidden>
+    <div class="hb-sec-head">
+      <h2>Tendances WHOOP · 30 jours</h2>
+      <span class="hb-sub" id="hb-wtr-sub"></span>
+    </div>
+    <div class="hb-he" id="hb-wtr-cards"></div>
+    <div class="hb-wprof" id="hb-wtr-prof"></div>
+    <div class="hb-note" id="hb-wtr-miss" hidden></div>
   </section>
   </div>
   <div class="hb-note" id="hb-note" hidden></div>
@@ -1042,25 +1163,36 @@ dash.loader('pas_auto', {
     return { columns: ['date', 'pas', 'maj'], rows };
   },
 });
-dash.loader('whoop_auto', {
-  description: 'La plage du Google Sheet « Whoop » en lignes date / recovery / hrv_ms / fc_repos / spo2 / temp_peau / sommeil_h / perf_sommeil / strain / kcal / maj.',
-  fn: ({ answer }) => {
-    const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
-    const values = (a && a.values) || [];
-    const num = (v) => {
-      if (v == null || String(v).trim() === '') return null;
-      const n = Number(String(v).replace(/[\s\u202f\u00a0]/g, '').replace(',', '.'));
-      return Number.isFinite(n) ? n : null;
-    };
-    const cols = ['date', 'recovery', 'hrv_ms', 'fc_repos', 'spo2', 'temp_peau', 'sommeil_h', 'perf_sommeil', 'strain', 'kcal', 'maj'];
-    const rows = values.slice(1).filter((v) => v && v[0]).map((v) => {
-      const r = { date: String(v[0]).slice(0, 10) };
-      cols.slice(1, 10).forEach((c, i) => { r[c] = num(v[i + 1]); });
-      r.maj = v[10] == null ? '' : String(v[10]);
-      return r;
+// Lecture par nom de colonne : robuste aux colonnes ajoutées ou manquantes (anciennes lignes)
+function whoopTable(answer, textCols) {
+  const a = typeof answer === 'string' ? JSON.parse(answer) : answer;
+  const values = (a && a.values) || [];
+  if (!values.length) return { columns: [], rows: [] };
+  const head = values[0].map((h) => String(h || '').trim());
+  const num = (v) => {
+    if (v == null || String(v).trim() === '') return null;
+    const n = Number(String(v).replace(/[\s  %]/g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  };
+  const rows = values.slice(1).filter((v) => v && v[0]).map((v) => {
+    const r = {};
+    head.forEach((h, i) => {
+      if (!h) return;
+      if (h === 'date') r.date = String(v[i]).slice(0, 10);
+      else if (textCols.indexOf(h) >= 0) r[h] = v[i] == null ? '' : String(v[i]).trim().replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1');
+      else r[h] = num(v[i]);
     });
-    return { columns: cols, rows };
-  },
+    return r;
+  });
+  return { columns: head, rows };
+}
+dash.loader('whoop_auto', {
+  description: 'La plage du Google Sheet « Whoop » (une ligne par jour, colonnes lues par leur nom : recovery, hrv_ms, fc_repos, spo2, temp_peau, sommeil_h, phases, besoin, strain, kcal…).',
+  fn: ({ answer }) => whoopTable(answer, ['maj', 'coucher', 'reveil']),
+});
+dash.loader('whoop_seances', {
+  description: 'La plage du Google Sheet « WhoopSeances » (une ligne par activité WHOOP : sport, horaires, strain, FC, zones…).',
+  fn: ({ answer }) => whoopTable(answer, ['id', 'debut', 'fin', 'sport', 'maj']),
 });
 dash.loader('sante_auto', {
   description: 'La plage du Google Sheet « Sante » en lignes date / poids / sommeil / FC au repos / calories actives / masse grasse (la première ligne donne les noms de colonnes).',
@@ -1615,6 +1747,7 @@ dash.loader('sante_auto', {
     if (pick !== document.activeElement) { pick.value = selKey(); pick.max = todayKey(); }
     drawSession(rows);
     drawHistoryList(rows);
+    drawWhoopQuick();
     if (tab === 'sante') drawHealth();
     drawMuscles();
     if (tab === 'progres') drawProgress();
@@ -1822,6 +1955,7 @@ dash.loader('sante_auto', {
     return wrap;
   }
   function drawSession(rows) {
+    drawSessionWhoop();
     const k = selKey();
     const sport = rows.find((r) => r.kind === 'choice');
     const type = sport && days[k] ? days[k][sport.id] : null;
@@ -2303,9 +2437,11 @@ dash.loader('sante_auto', {
     const score = Math.round(w.recovery);
     const C = 2 * Math.PI * 50, fg = document.getElementById('hb-rc-fg');
     fg.setAttribute('stroke-dasharray', C.toFixed(1)); fg.setAttribute('stroke-dashoffset', (C * (1 - score / 100)).toFixed(1));
-    const ring = document.getElementById('hb-rc-ring'); ring.classList.toggle('ok', score >= 67); ring.classList.toggle('low', score < 34);
+    const ring = document.getElementById('hb-rc-ring'); ring.classList.toggle('ok', score >= 67); ring.classList.toggle('low', score < 34); ring.classList.add('wy');
     countTo(document.getElementById('hb-rc-n'), score, (x) => String(x));
-    document.getElementById('hb-rc-label').textContent = score >= 67 ? 'Recovery verte : tu peux pousser fort.' : score >= 34 ? 'Recovery jaune : séance normale, sans forcer.' : 'Recovery rouge : séance légère ou repos.';
+    const lbl = document.getElementById('hb-rc-label');
+    lbl.textContent = score >= 67 ? 'Recovery verte : tu peux pousser fort.' : score >= 34 ? 'Recovery jaune : séance normale, sans forcer.' : 'Recovery rouge : séance légère ou repos.';
+    if (w.calibrage) { lbl.append(document.createElement('br'), el('span', 'hb-rc-cal', 'WHOOP en calibrage')); }
     document.getElementById('hb-rc-sub').textContent = 'WHOOP · ' + parseKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + (w.maj ? ' · ' + w.maj : '');
     const base = (id) => {
       const v = [];
@@ -2319,6 +2455,10 @@ dash.loader('sante_auto', {
     if (w.fc_repos > 0) { const avg = base('fc_repos'); parts.push({ label: 'FC au repos', w: avg ? clamp(50 - (w.fc_repos / avg - 1) * 300) : 50, txt: Math.round(w.fc_repos) + ' bpm' + delta(w.fc_repos, avg, 0) }); }
     if (w.sommeil_h > 0) parts.push({ label: 'Sommeil', w: clamp(w.perf_sommeil != null ? w.perf_sommeil : w.sommeil_h / 8 * 100), txt: Math.floor(w.sommeil_h) + ' h ' + pad(Math.round((w.sommeil_h % 1) * 60)) + (w.perf_sommeil != null ? ' · ' + Math.round(w.perf_sommeil) + ' %' : '') });
     if (w.strain != null) parts.push({ label: 'Strain', w: clamp(w.strain / 21 * 100), txt: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(w.strain) + ' / 21' });
+    const f1 = (v) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(v);
+    if (w.spo2 > 0) parts.push({ label: 'SpO2', w: clamp((w.spo2 - 90) * 10), txt: f1(w.spo2) + ' %' });
+    if (w.temp_peau > 0) { const avg = base('temp_peau'); const dl = avg != null ? w.temp_peau - avg : 0; parts.push({ label: 'Temp. peau', w: clamp(50 + dl * 50), txt: f1(w.temp_peau) + ' °C' + (avg != null ? ' (' + (dl >= 0 ? '+' : '−') + f1(Math.abs(dl)) + ')' : '') }); }
+    if (w.freq_resp > 0) { const avg = base('freq_resp'); parts.push({ label: 'Fréq. resp.', w: avg ? clamp(50 - (w.freq_resp / avg - 1) * 300) : 50, txt: f1(w.freq_resp) + ' /min' + (avg != null ? ' (' + (w.freq_resp - avg >= 0 ? '+' : '−') + f1(Math.abs(w.freq_resp - avg)) + ')' : '') }); }
     document.getElementById('hb-rc-parts').replaceChildren(...parts.map((p) => {
       const d = el('div', 'hb-rc-part'); const bar = el('div', 'hb-rc-bar'); const i = el('i'); i.style.width = Math.round(p.w) + '%'; bar.append(i);
       d.append(el('span', null, p.label), bar, el('b', null, p.txt)); return d;
@@ -2328,11 +2468,253 @@ dash.loader('sante_auto', {
     document.getElementById('hb-rc-debt').textContent = nights ? 'Dette de sommeil sur 7 jours : ' + fmtKg(Math.round(debt * 10) / 10) + ' h (objectif 7 h 30, ' + nights + (nights > 1 ? ' nuits' : ' nuit') + ' mesurée' + (nights > 1 ? 's' : '') + ' par WHOOP).' : '';
     return true;
   }
+  // ---------- WHOOP : sommeil, effort, activités, tendances ----------
+  const wNum = (v, dec) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: dec, minimumFractionDigits: dec }).format(v);
+  const has = (v) => v != null && Number.isFinite(v);
+  const fmtH = (h) => { const m = Math.round(Math.abs(h) * 60); return Math.floor(m / 60) + ' h ' + pad(m % 60); };
+  const fmtMin = (m) => m >= 60 ? Math.floor(m / 60) + ' h ' + pad(Math.round(m % 60)) : Math.round(m) + ' min';
+  const SPORTS = {
+    activity: 'Activité', weightlifting: 'Musculation', 'strength-trainer': 'Renforcement', 'functional-fitness': 'Fitness fonctionnel', powerlifting: 'Force athlétique',
+    running: 'Course à pied', 'track-and-field': 'Athlétisme', walking: 'Marche', hiking: 'Randonnée', 'hiking-rucking': 'Randonnée', cycling: 'Vélo', 'mountain-biking': 'VTT',
+    spin: 'Vélo d’intérieur', swimming: 'Natation', rowing: 'Aviron', elliptical: 'Elliptique', stairmaster: 'Simulateur d’escalier', hiit: 'HIIT', yoga: 'Yoga',
+    pilates: 'Pilates', stretching: 'Étirements', meditation: 'Méditation', boxing: 'Boxe', kickboxing: 'Kickboxing', 'martial-arts': 'Arts martiaux', climbing: 'Escalade',
+    'rock-climbing': 'Escalade', soccer: 'Football', football: 'Football américain', basketball: 'Basket', tennis: 'Tennis', padel: 'Padel', squash: 'Squash', badminton: 'Badminton',
+    volleyball: 'Volley', rugby: 'Rugby', golf: 'Golf', skiing: 'Ski', snowboarding: 'Snowboard', 'jumping-rope': 'Corde à sauter', dance: 'Danse', crossfit: 'CrossFit',
+    'dog-walking': 'Promenade du chien', 'barry-s': 'Barry’s', sauna: 'Sauna', 'ice-bath': 'Bain froid', 'manual-labor': 'Travail physique', 'assault-bike': 'Assault bike',
+  };
+  const sportFr = (s) => { const k = String(s || '').toLowerCase().trim(); if (!k) return 'Activité'; if (SPORTS[k]) return SPORTS[k]; const t = k.replace(/[-_]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const ZONES = ['#2f3338', '#4a4f55', '#6f757c', '#a5abb2', '#e3e6ea', '#c9a35a'];
+  const whoopRows = () => { const ws = dash.data('whoop_auto'); return ws.status === 'ok' ? ws.data : []; };
+  const whoopWorkouts = (k) => {
+    const ws = dash.data('whoop_seances');
+    if (ws.status !== 'ok') return [];
+    return ws.data.filter((w) => w.date === k).sort((a, b) => String(a.debut || '').localeCompare(String(b.debut || '')));
+  };
+  const strainLabel = (x) => x >= 18 ? 'Effort maximal' : x >= 14 ? 'Effort soutenu' : x >= 10 ? 'Effort modéré' : 'Effort léger';
+  const wStat = (label, val, unit) => { const d = el('div', 'hb-wstat'); const b = el('b', null, val); if (unit) b.append(el('small', null, unit)); d.append(el('span', null, label), b); return d; };
+  function setEmpty(sec, empty, msg) {
+    sec.classList.toggle('hb-wempty', !!empty);
+    let n = sec.querySelector('.hb-wempty-note');
+    if (empty) { if (!n) { n = el('div', 'hb-wempty-note'); sec.append(n); } n.textContent = msg; } else if (n) n.remove();
+  }
+  function workoutCard(w) {
+    const card = el('div', 'hb-wo');
+    const head = el('div', 'hb-wo-head');
+    const when = [w.debut && w.fin ? w.debut + ' → ' + w.fin : (w.debut || ''), has(w.duree_min) && w.duree_min > 0 ? fmtMin(w.duree_min) : ''].filter(Boolean).join(' · ');
+    head.append(el('b', null, sportFr(w.sport)), el('span', null, when));
+    const kp = el('div', 'hb-wo-kpis');
+    const k = (label, v) => { const s = el('span'); s.append(label + ' '); s.append(el('b', null, v)); kp.append(s); };
+    if (has(w.strain)) k('Strain', wNum(w.strain, 1));
+    if (has(w.kcal) && w.kcal > 0) k('Calories', Math.round(w.kcal) + ' kcal');
+    if (has(w.fc_moy) && w.fc_moy > 0) k('FC moy.', Math.round(w.fc_moy) + ' bpm');
+    if (has(w.fc_max) && w.fc_max > 0) k('FC max', Math.round(w.fc_max) + ' bpm');
+    if (has(w.distance_km) && w.distance_km > 0) k('Distance', wNum(w.distance_km, w.distance_km < 10 ? 2 : 1) + ' km');
+    if (has(w.denivele_m) && w.denivele_m > 0) k('D+', Math.round(w.denivele_m) + ' m');
+    card.append(head, kp);
+    const z = [0, 1, 2, 3, 4, 5].map((i) => has(w['z' + i + '_min']) ? Math.max(0, w['z' + i + '_min']) : 0);
+    const tot = z.reduce((a, b) => a + b, 0);
+    if (tot > 0) {
+      const bar = el('div', 'hb-zones'); bar.setAttribute('aria-label', 'Temps par zone de fréquence cardiaque');
+      const leg = el('div', 'hb-zone-leg');
+      z.forEach((m, i) => {
+        if (m <= 0) return;
+        const seg = el('i'); seg.style.flexGrow = String(m); seg.style.background = ZONES[i]; bar.append(seg);
+        const s = el('span'); const dot = el('i'); dot.style.background = ZONES[i]; s.append(dot, 'Z' + i + ' ' + fmtMin(m)); leg.append(s);
+      });
+      card.append(bar, leg);
+    }
+    if (has(w.pct_enregistre) && w.pct_enregistre > 0 && w.pct_enregistre < 95) card.append(el('div', 'hb-wo-note', 'Données cardio enregistrées sur ' + Math.round(w.pct_enregistre) + ' % de l’activité.'));
+    return card;
+  }
+  function drawWhoopSleep(w, k) {
+    const sec = document.getElementById('hb-wsl');
+    sec.hidden = false;
+    const dLbl = parseKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    document.getElementById('hb-wsl-sub').textContent = 'WHOOP · nuit du ' + dLbl;
+    if (!w || !(w.sommeil_h > 0 || w.au_lit_h > 0)) { setEmpty(sec, true, 'Pas de nuit enregistrée par WHOOP ce jour-là.'); return; }
+    setEmpty(sec, false);
+    const slept = w.sommeil_h || 0, need = w.besoin_h > 0 ? w.besoin_h : null;
+    document.getElementById('hb-wsl-h').textContent = fmtH(slept);
+    const pctNeed = need ? Math.round(slept / need * 100) : (has(w.perf_sommeil) ? Math.round(w.perf_sommeil) : null);
+    document.getElementById('hb-wsl-need').textContent = need ? 'sur ' + fmtH(need) + ' nécessaires · ' + pctNeed + ' % du besoin' : (pctNeed != null ? pctNeed + ' % du besoin' : '');
+    const g = document.getElementById('hb-wsl-gauge'); g.querySelector('i').style.width = Math.min(100, pctNeed || 0) + '%'; g.classList.toggle('ok', (pctNeed || 0) >= 85);
+    const clock = document.getElementById('hb-wsl-clock'); clock.replaceChildren();
+    if (w.coucher || w.reveil) { clock.append('Coucher ', el('b', null, w.coucher || '—'), ' · Réveil ', el('b', null, w.reveil || '—')); }
+    const ST = [['eveil_h', 'Éveil', 'var(--w-awake)'], ['leger_h', 'Léger', 'var(--w-light)'], ['profond_h', 'Profond', 'var(--w-deep)'], ['paradoxal_h', 'Paradoxal', 'var(--w-rem)']];
+    const tot = ST.reduce((a, [id]) => a + (w[id] > 0 ? w[id] : 0), 0);
+    const bar = document.getElementById('hb-wsl-stages'), leg = document.getElementById('hb-wsl-leg');
+    if (tot > 0) {
+      bar.hidden = false; leg.hidden = false;
+      bar.replaceChildren(...ST.filter(([id]) => w[id] > 0).map(([id, lab, c]) => { const i = el('i'); i.style.flexGrow = String(w[id]); i.style.background = c; i.title = lab + ' ' + fmtH(w[id]); return i; }));
+      leg.replaceChildren(...ST.map(([id, lab, c]) => {
+        const d = el('div'); const dot = el('i'); dot.style.background = c; const v = w[id] > 0 ? w[id] : 0;
+        d.append(dot, el('span', null, lab), el('b', null, fmtH(v) + ' · ' + Math.round(v / tot * 100) + ' %')); return d;
+      }));
+    } else { bar.hidden = true; leg.hidden = true; }
+    const stats = [];
+    if (has(w.perf_sommeil)) stats.push(wStat('Performance', String(Math.round(w.perf_sommeil)), '%'));
+    if (has(w.efficacite)) stats.push(wStat('Efficacité', String(Math.round(w.efficacite)), '%'));
+    if (has(w.regularite)) stats.push(wStat('Régularité', String(Math.round(w.regularite)), '%'));
+    if (has(w.freq_resp)) stats.push(wStat('Fréq. respiratoire', wNum(w.freq_resp, 1), '/min'));
+    if (has(w.cycles_sommeil)) stats.push(wStat('Cycles', String(Math.round(w.cycles_sommeil))));
+    if (has(w.perturbations)) stats.push(wStat('Perturbations', String(Math.round(w.perturbations))));
+    if (w.au_lit_h > 0) stats.push(wStat('Au lit', fmtH(w.au_lit_h)));
+    if (w.siestes_h > 0) stats.push(wStat('Siestes', fmtH(w.siestes_h)));
+    document.getElementById('hb-wsl-stats').replaceChildren(...stats);
+    const nd = document.getElementById('hb-wsl-needd'); nd.replaceChildren();
+    if (need) {
+      const parts = [['besoin_base_h', 'de base'], ['dette_h', 'de dette de sommeil'], ['besoin_strain_h', 'liés à l’effort'], ['besoin_sieste_h', 'de sieste']].filter(([id]) => has(w[id]) && Math.abs(w[id]) >= 1 / 60);
+      nd.append('Besoin de la nuit : ');
+      parts.forEach(([id, lab], i) => {
+        const v = w[id], neg = v < 0 || id === 'besoin_sieste_h';
+        if (i) nd.append(neg ? ' − ' : ' + '); else if (v < 0) nd.append('− ');
+        nd.append(el('b', null, fmtH(v)), ' ' + lab);
+      });
+      nd.append(parts.length ? ' = ' : '', el('b', null, fmtH(need)), '.');
+    }
+  }
+  function drawWhoopStrain(w, k) {
+    const sec = document.getElementById('hb-wst');
+    sec.hidden = false;
+    const wos = whoopWorkouts(k);
+    document.getElementById('hb-wst-sub').textContent = 'WHOOP · ' + parseKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + (wos.length ? ' · ' + wos.length + (wos.length > 1 ? ' activités' : ' activité') : '');
+    if ((!w || !has(w.strain)) && !wos.length) { setEmpty(sec, true, 'Pas d’effort mesuré par WHOOP ce jour-là.'); return; }
+    setEmpty(sec, false);
+    const st = w && has(w.strain) ? w.strain : null;
+    const C = 2 * Math.PI * 50, fg = document.getElementById('hb-wst-fg');
+    fg.setAttribute('stroke-dasharray', C.toFixed(1)); fg.setAttribute('stroke-dashoffset', (C * (1 - Math.min(21, st || 0) / 21)).toFixed(1));
+    document.getElementById('hb-wst-ring').classList.toggle('hi', (st || 0) >= 14);
+    document.getElementById('hb-wst-n').textContent = st != null ? wNum(st, 1) : '—';
+    const stats = [];
+    if (st != null) stats.push(wStat('Niveau', strainLabel(st)));
+    if (w && w.kcal > 0) stats.push(wStat('Calories', nf.format(Math.round(w.kcal)), 'kcal'));
+    if (w && w.fc_moy > 0) stats.push(wStat('FC moyenne', String(Math.round(w.fc_moy)), 'bpm'));
+    if (w && w.fc_max > 0) stats.push(wStat('FC max', String(Math.round(w.fc_max)), 'bpm'));
+    if (w && has(w.strain_seances) && w.strain_seances > 0) stats.push(wStat('Strain activités', wNum(w.strain_seances, 1)));
+    document.getElementById('hb-wst-stats').replaceChildren(...stats);
+    document.querySelector('#hb-wst .hb-wst-top').hidden = st == null && !stats.length;
+    document.getElementById('hb-wst-list').replaceChildren(...wos.map(workoutCard));
+  }
+  const WTR = [
+    ['recovery', 'Recovery', '%', 0, 'bar', 'up'],
+    ['hrv_ms', 'VFC', 'ms', 0, 'line', 'up'],
+    ['fc_repos', 'FC au repos', 'bpm', 0, 'line', 'down'],
+    ['sommeil_h', 'Sommeil', 'h', 1, 'bar', 'up'],
+    ['strain', 'Strain', '/ 21', 1, 'bar', null],
+    ['spo2', 'SpO2', '%', 1, 'line', 'up'],
+    ['temp_peau', 'Temp. peau', '°C', 1, 'line', null],
+    ['freq_resp', 'Fréq. respiratoire', '/min', 1, 'line', 'down'],
+    ['kcal', 'Calories', 'kcal', 0, 'bar', null],
+  ];
+  const recColor = (v) => v >= 67 ? 'var(--m-ok)' : v >= 34 ? '#e4d39a' : 'var(--w-amber)';
+  function drawWhoopTrends(rows, k) {
+    const sec = document.getElementById('hb-wtr');
+    sec.hidden = false;
+    const byDate = new Map(rows.map((r) => [r.date, r]));
+    const end = parseKey(k);
+    const last30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(end); d.setDate(end.getDate() - 29 + i); return keyOf(d); });
+    const today = byDate.get(k);
+    const cards = WTR.filter(([id]) => rows.some((r) => has(r[id]))).map(([id, label, unit, dec, kind, better]) => {
+      const card = el('div', 'hb-he-card');
+      const v = today && has(today[id]) ? today[id] : null;
+      const prev = last30.slice(22, 29).map((x) => byDate.get(x)).filter((r) => r && has(r[id])).map((r) => r[id]);
+      const avg = prev.length ? prev.reduce((a, b) => a + b, 0) / prev.length : null;
+      const val = el('div', 'v');
+      val.append(el('b', null, v == null ? '—' : id === 'sommeil_h' ? fmtH(v) : wNum(v, dec)), el('i', null, id === 'sommeil_h' ? '' : unit));
+      let sub = 'Pas de valeur ce jour-là', good = false;
+      if (v != null && avg != null) {
+        const dlt = v - avg;
+        good = better === 'up' ? dlt > 0 : better === 'down' ? dlt < 0 : false;
+        sub = (dlt >= 0 ? '+' : '−') + (id === 'sommeil_h' ? fmtH(Math.abs(dlt)) : wNum(Math.abs(dlt), dec) + ' ' + unit) + ' vs moyenne des 7 jours';
+      } else if (v != null) sub = 'Pas encore de moyenne sur 7 jours';
+      card.append(el('span', null, label), val, el('em', good ? 'good' : '', sub));
+      const have = last30.map((x, i) => ({ i, v: byDate.get(x) && has(byDate.get(x)[id]) ? byDate.get(x)[id] : null })).filter((p) => p.v != null);
+      if (have.length >= 2) {
+        const W = 240, H = 48;
+        const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none');
+        const x = d3.scaleLinear([0, 29], [3, W - 3]);
+        const ext = d3.extent(have, (p) => p.v);
+        const top = id === 'recovery' ? 100 : id === 'strain' ? 21 : (ext[1] || 1);
+        const y = d3.scaleLinear(kind === 'bar' ? [0, top] : [ext[0] - (ext[1] - ext[0] || 1) * .2, ext[1] + (ext[1] - ext[0] || 1) * .2], [H - 3, 4]);
+        if (kind === 'bar') {
+          svg.append('g').selectAll('rect').data(have).join('rect')
+            .attr('x', (p) => x(p.i) - 2.5).attr('width', 5).attr('y', (p) => y(p.v)).attr('height', (p) => Math.max(1, H - 3 - y(p.v))).attr('rx', 2)
+            .style('fill', (p) => id === 'recovery' ? recColor(p.v) : (p.i === 29 ? 'var(--c)' : '#3a3d42'))
+            .style('opacity', (p) => id === 'recovery' && p.i !== 29 ? .55 : 1);
+        } else {
+          svg.append('path').datum(have).attr('fill', 'none').style('stroke', 'var(--c)').attr('stroke-width', 1.6).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+            .attr('vector-effect', 'non-scaling-stroke').attr('d', d3.line().x((p) => x(p.i)).y((p) => y(p.v)));
+          const lp = have[have.length - 1];
+          svg.append('circle').attr('cx', x(lp.i)).attr('cy', y(lp.v)).attr('r', 3).style('fill', 'var(--c)');
+        }
+        card.append(svg.node(), el('em', null, '30 derniers jours'));
+      }
+      return card;
+    });
+    document.getElementById('hb-wtr-cards').replaceChildren(...cards);
+    const info = Store.whoopInfo || {}, prof = Store.whoopProfil;
+    let last = '';
+    if (info.derniere_synchro) { const d = new Date(info.derniere_synchro); if (!isNaN(d)) last = d.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    if (!last) { const r = rows.slice().sort((a, b) => a.date.localeCompare(b.date)).pop(); if (r && r.maj) last = r.maj; }
+    document.getElementById('hb-wtr-sub').textContent = last ? 'Synchro WHOOP · ' + last : '';
+    const pr = document.getElementById('hb-wtr-prof'); pr.replaceChildren();
+    const chip = (label, v) => { const s = el('span'); s.append(label + ' '); s.append(el('b', null, v)); pr.append(s); };
+    if (prof) {
+      const nm = [prof.prenom, prof.nom].filter(Boolean).join(' ');
+      if (nm) chip('Profil', nm);
+      const t = Number(String(prof.taille_m == null ? '' : prof.taille_m).replace(',', '.')), p = Number(String(prof.poids_kg == null ? '' : prof.poids_kg).replace(',', '.')), f = Number(String(prof.fc_max == null ? '' : prof.fc_max).replace(',', '.'));
+      if (t > 0) chip('Taille', wNum(t, 2) + ' m');
+      if (p > 0) chip('Poids', wNum(p, 1) + ' kg');
+      if (t > 0 && p > 0) chip('IMC', wNum(p / (t * t), 1));
+      if (f > 0) chip('FC max', Math.round(f) + ' bpm');
+    }
+    const miss = Array.isArray(info.manque) ? info.manque : [];
+    const NAMES = { 'read:workout': 'entraînements', 'read:profile': 'profil', 'read:body_measurement': 'mensurations' };
+    const mEl = document.getElementById('hb-wtr-miss');
+    mEl.hidden = !miss.length;
+    if (miss.length) mEl.textContent = 'Reconnecte WHOOP pour activer : ' + miss.map((m) => NAMES[m] || m).join(' / ') + '.';
+  }
+  function drawWhoopAll() {
+    const rows = whoopRows();
+    const anyW = rows.length > 0 || dash.data('whoop_seances').data.length > 0;
+    ['hb-wsl', 'hb-wst', 'hb-wtr'].forEach((id) => { if (!anyW) document.getElementById(id).hidden = true; });
+    if (!anyW) return;
+    const k = selKey();
+    const w = rows.find((r) => r.date === k) || null;
+    drawWhoopSleep(w, k);
+    drawWhoopStrain(w, k);
+    drawWhoopTrends(rows, k);
+  }
+  // Bande WHOOP de l'onglet Jour
+  function drawWhoopQuick() {
+    const box = document.getElementById('hb-wq');
+    const w = whoopRows().find((r) => r.date === selKey());
+    if (!w || !(has(w.recovery) || w.sommeil_h > 0 || has(w.strain))) { box.hidden = true; return; }
+    box.hidden = false;
+    const pill = (cls, label, val, unit, sub) => { const d = el('div', 'hb-wq-pill' + (cls ? ' ' + cls : '')); const b = el('b', null, val); if (unit) b.append(el('small', null, unit)); d.append(el('span', null, label), b, el('em', null, sub || '')); return d; };
+    const pills = [];
+    if (has(w.recovery)) { const r = Math.round(w.recovery); pills.push(pill(r >= 67 ? 'ok' : r >= 34 ? 'mid' : 'low', 'Recovery', String(r), '%', w.calibrage ? 'calibrage' : (has(w.hrv_ms) ? 'VFC ' + Math.round(w.hrv_ms) + ' ms' : ''))); }
+    else pills.push(pill('', 'Recovery', '—', '', 'pas encore'));
+    if (w.sommeil_h > 0) pills.push(pill('', 'Sommeil', fmtH(w.sommeil_h), '', has(w.perf_sommeil) ? Math.round(w.perf_sommeil) + ' % du besoin' : ''));
+    else pills.push(pill('', 'Sommeil', '—', '', ''));
+    if (has(w.strain)) pills.push(pill('', 'Strain', wNum(w.strain, 1), '', w.kcal > 0 ? nf.format(Math.round(w.kcal)) + ' kcal' : strainLabel(w.strain)));
+    else pills.push(pill('', 'Strain', '—', '', ''));
+    box.replaceChildren(...pills);
+  }
+  document.getElementById('hb-wq').addEventListener('click', () => { showTab('sante'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  // Activités WHOOP dans l'onglet Séance
+  function drawSessionWhoop() {
+    const box = document.getElementById('hb-ss-whoop');
+    const wos = whoopWorkouts(selKey());
+    box.hidden = !wos.length;
+    document.getElementById('hb-ss-whoop-list').replaceChildren(...wos.map(workoutCard));
+  }
   function drawRecup(by) {
     const sec = document.getElementById('hb-recup');
     const k = selKey();
     const shiftK = (n) => { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); };
     if (drawWhoop(k, shiftK)) { sec.hidden = false; return; }
+    document.getElementById('hb-rc-ring').classList.remove('wy');
     const cur = by.get(k) || {};
     const parts = [];
     const sleep = cur.sommeil_h > 0 ? cur.sommeil_h : null;
@@ -2368,6 +2750,7 @@ dash.loader('sante_auto', {
     document.getElementById('hb-rc-debt').textContent = nights ? 'Dette de sommeil sur 7 jours : ' + fmtKg(Math.round(debt * 10) / 10) + ' h (objectif 7 h 30, ' + nights + (nights > 1 ? ' nuits' : ' nuit') + ' mesurée' + (nights > 1 ? 's' : '') + ').' : '';
   }
   function drawHealth() {
+    drawWhoopAll();
     const box = document.getElementById('hb-he');
     const st = dash.data('sante_auto');
     const sync = document.getElementById('hb-he-sync');
@@ -3264,7 +3647,7 @@ body { background: #000; font-family: -apple-system, BlinkMacSystemFont, "SF Pro
   $('rg-mylink').addEventListener('click', () => shareLink(linkFor(S.cfg.k), 'Routines'));
   $('rg-invite').addEventListener('click', () => { const k = $('rg-kf').value.trim(); if (!k) { toast('Colle d’abord la clé foyer.'); return; } LS.set('rt.kf', k); shareLink(linkFor(k), 'Courses et tâches'); });
   $('rg-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify({ exporte: new Date().toISOString(), docs: S.docs, pas: S.pas, sante: S.sante, whoop: S.whoop }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ exporte: new Date().toISOString(), docs: S.docs, pas: S.pas, sante: S.sante, whoop: S.whoop, whoop_seances: S.whoopSeances, whoop_profil: S.whoopProfil }, null, 2)], { type: 'application/json' });
     const a = el('a'); a.href = URL.createObjectURL(blob); a.download = 'routines-' + today() + '.json'; document.body.append(a); a.click(); a.remove();
   });
   $('rg-logout').addEventListener('click', () => {
