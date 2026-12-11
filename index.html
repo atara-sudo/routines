@@ -806,6 +806,41 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
 .fs-field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--m-mut); }
 .fs-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fs-step[hidden] { display: none; }
+/* ---------- chrono ---------- */
+.ch-session { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--m-line); }
+.ch-lbl { display: block; color: var(--m-mut); font-size: 12.5px; }
+.ch-session b { font-family: var(--round); font-size: 34px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.ch-actions, .ch-adjust { display: flex; gap: 8px; }
+.hb .ch-btn { border: 0; background: #232529; color: #fff; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; min-height: 46px; padding: 0 18px; cursor: pointer; touch-action: manipulation; }
+.hb .ch-btn:disabled { opacity: .35; cursor: default; }
+.hb .ch-btn[hidden] { display: none; }
+.hb .ch-main, .hb .ch-go { background: var(--nv); color: #000; font-weight: 800; }
+.ch-rest { display: grid; justify-items: center; gap: 14px; padding-top: 16px; }
+.ch-ring { position: relative; width: 210px; height: 210px; }
+.ch-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ch-ring circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.ch-ring .bg { stroke: rgba(118,185,0,.16); }
+.ch-ring .fg { stroke: var(--nv); stroke-dasharray: 339.3; transition: stroke-dashoffset .25s linear; }
+.ch-num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ch-num b { font-family: var(--round); font-size: 56px; font-weight: 800; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+.ch-num span { color: var(--m-mut); font-size: 13px; margin-top: 6px; }
+.ch-rest.over .ch-ring .bg { stroke: var(--nv); animation: ch-pulse 1s ease-in-out 6; }
+.ch-rest.over .ch-ring .fg { stroke: transparent; }
+.ch-rest.over .ch-num b, .ch-rest.over .ch-num span { color: var(--nv2); }
+@keyframes ch-pulse { 50% { opacity: .2; } }
+.ch-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 420px; }
+.hb .ch-presets .ch-btn { padding: 0; font-variant-numeric: tabular-nums; }
+.hb .ch-presets .ch-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--nv); color: var(--nv2); }
+.hb .ch-go { width: 100%; max-width: 420px; min-height: 58px; font-size: 17px; }
+.hb .ch-link { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--m-mut); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.hb .ch-link[hidden] { display: none; }
+.ch-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 19; display: flex; align-items: center; gap: 14px;
+  border: 1px solid rgba(118,185,0,.55); background: rgba(18,19,21,.94); color: #fff; border-radius: 99px; padding: 10px 18px; font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.ch-bar[hidden] { display: none; }
+.ch-bar b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.ch-bar span { color: #8b8f96; }
+.ch-bar.over { background: #76B900; color: #000; }
+.ch-bar.over span { color: #000; }
 </style>
 
 <div class="hb" id="ma-journee">
@@ -856,6 +891,33 @@ button.hb-day { font-size: 11px; letter-spacing: 0; text-transform: capitalize; 
   </div>
 
   <div class="hb-tab" id="seance" role="tabpanel" aria-labelledby="tab-btn-seance" hidden>
+  <section class="hb-sec" id="chrono">
+    <div class="hb-sec-head">
+      <h2>Chrono</h2>
+      <span class="hb-sub" id="ch-info"></span>
+    </div>
+    <div class="ch-session">
+      <div><span class="ch-lbl">Temps de séance</span><b id="ch-time">0:00</b></div>
+      <div class="ch-actions">
+        <button type="button" class="ch-btn ch-main" id="ch-start">Démarrer</button>
+        <button type="button" class="ch-btn" id="ch-end" hidden>Terminer</button>
+      </div>
+    </div>
+    <div class="ch-rest" id="ch-rest">
+      <div class="ch-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="ch-fg" cx="60" cy="60" r="54"/></svg>
+        <div class="ch-num"><b id="ch-left">1:30</b><span id="ch-state">Récup</span></div>
+      </div>
+      <div class="ch-adjust">
+        <button type="button" class="ch-btn" id="ch-minus">−15 s</button>
+        <button type="button" class="ch-btn" id="ch-skip" disabled>Arrêter</button>
+        <button type="button" class="ch-btn" id="ch-plus">+15 s</button>
+      </div>
+      <div class="ch-presets" id="ch-presets" role="group" aria-label="Durée de récup"></div>
+      <button type="button" class="ch-btn ch-go" id="ch-go">Série faite · lancer la récup</button>
+    </div>
+    <button type="button" class="ch-link" id="ch-cancel" hidden>Annuler la séance sans l’enregistrer</button>
+  </section>
   <section class="hb-sec" id="seances-semaine">
     <div class="hb-sec-head">
       <h2>Séances de la semaine</h2>
@@ -2191,6 +2253,7 @@ dash.loader('sante_auto', {
   }
 
   // ---------- Historique des séances ----------
+  function chDur(s) { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60); }
   let histLimit = 15;
   document.getElementById('hb-hist-more').addEventListener('click', () => { histLimit += 30; drawHistoryList(rows); });
   function drawHistoryList(rows) {
@@ -2198,7 +2261,7 @@ dash.loader('sante_auto', {
     const sid = sport ? sport.id : 'sport';
     const ks = Object.keys(days).filter((k) => {
       const d = days[k]; if (!d || Array.isArray(d)) return false;
-      return d[sid] || (Array.isArray(d.exos) && d.exos.some((e) => e.nom));
+      return d[sid] || d.duree || (Array.isArray(d.exos) && d.exos.some((e) => e.nom));
     }).sort().reverse();
     document.getElementById('hb-hist-sub').textContent = ks.length ? ks.length + (ks.length > 1 ? ' séances notées' : ' séance notée') : '';
     const box = document.getElementById('hb-hist');
@@ -2214,6 +2277,7 @@ dash.loader('sante_auto', {
         el('span', 'd', ex.length ? ex.length + (ex.length > 1 ? ' exercices · ' : ' exercice · ') + series + (series > 1 ? ' séries · ' : ' série · ') + ex.map((e) => e.nom).join(', ') : (d[sid] === REST ? 'Jour de repos' : 'Pas de détail')));
       const btn = el('button', 'hb-btn', k === selKey() ? 'Affichée' : 'Modifier'); btn.type = 'button'; btn.disabled = k === selKey();
       btn.addEventListener('click', () => { go(k); document.getElementById('detail-seance').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      if (d.duree) mid.append(el('span', 'd', '⏱ Séance de ' + chDur(d.duree)));
       row.append(left, mid, btn);
       return row;
     }));
@@ -2377,6 +2441,7 @@ dash.loader('sante_auto', {
     prAnimate = true;
     if (t === 'progres') { drawProgress(); muAnimate = true; drawMuscles(); }
     if (t === 'sante') drawHealth();
+    window.dispatchEvent(new Event('rt-tab'));
   }
   document.querySelectorAll('.hb-tab-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.getElementById('hb-tabs').addEventListener('keydown', (ev) => {
@@ -2386,6 +2451,134 @@ dash.loader('sante_auto', {
     showTab(nx); document.getElementById('tab-btn-' + nx).focus();
   });
   showTab((() => { let t = 'jour'; try { t = localStorage.getItem('rt.tab') || 'jour'; } catch (e) {} if (t === 'muscles' || t === 'progression') t = 'progres'; return TABS[t] ? t : 'jour'; })(), false);
+
+  // ---------- Chrono : temps de séance et récup ----------
+  // Tout est calculé à partir de l'heure réelle : l'écran peut se verrouiller sans décaler le chrono.
+  const CH_KEY = 'rt.chrono';
+  const CH_PRESETS = [60, 90, 120, 180];
+  const chBlank = () => ({ start: 0, acc: 0, day: null, series: 0, end: 0, total: 0, rang: false });
+  let ch = Object.assign({ preset: 90 }, chBlank());
+  try { Object.assign(ch, JSON.parse(localStorage.getItem(CH_KEY)) || {}); } catch (e) {}
+  const chKeep = () => { try { localStorage.setItem(CH_KEY, JSON.stringify(ch)); } catch (e) {} };
+  const $c = (id) => document.getElementById(id);
+  const chClock = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
+  const chElapsed = () => Math.floor((ch.acc + (ch.start ? Date.now() - ch.start : 0)) / 1000);
+  const chActive = () => !!(ch.start || ch.acc);
+
+  const chBar = el('button', 'ch-bar'); chBar.type = 'button'; chBar.hidden = true;
+  document.getElementById('v-forme').append(chBar);
+  chBar.addEventListener('click', () => { showTab('seance'); $c('chrono').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  let chSeen = false;
+  if (window.IntersectionObserver) new IntersectionObserver((es) => { chSeen = es[es.length - 1].isIntersecting; chDraw(); }, { threshold: .6 }).observe($c('ch-rest'));
+
+  // son de fin : le navigateur n'autorise l'audio qu'après un toucher
+  let chAudio = null;
+  function chUnlock() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'transient'; // sonne sans couper la musique
+      chAudio = chAudio || new (window.AudioContext || window.webkitAudioContext)();
+      if (chAudio.state !== 'running') chAudio.resume();
+    } catch (e) {}
+  }
+  function chRing() {
+    if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+    if (!chAudio) return;
+    try {
+      [0, .25, .5].forEach((t, i) => {
+        const o = chAudio.createOscillator(), g = chAudio.createGain(), at = chAudio.currentTime + t;
+        o.frequency.value = i === 2 ? 1320 : 880;
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.5, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + (i === 2 ? .45 : .18));
+        o.connect(g).connect(chAudio.destination); o.start(at); o.stop(at + .5);
+      });
+    } catch (e) {}
+  }
+
+  // garde l'écran allumé pendant la séance (si l'appareil le permet)
+  let chLock = null, chLocking = false;
+  async function chWake() {
+    const want = !!(ch.start || ch.end > Date.now()) && document.visibilityState === 'visible';
+    if (!navigator.wakeLock || chLocking) return;
+    chLocking = true;
+    try {
+      if (want && (!chLock || chLock.released)) chLock = await navigator.wakeLock.request('screen');
+      else if (!want && chLock) { const l = chLock; chLock = null; await l.release(); }
+    } catch (e) {}
+    chLocking = false;
+  }
+
+  function chDraw() {
+    const now = Date.now(), running = ch.end > now;
+    if (ch.end && !running) {
+      if (!ch.rang) { ch.rang = true; chKeep(); if (now - ch.end < 5000) chRing(); chWake(); }
+      if (now - ch.end > 600000) { ch.end = 0; chKeep(); }
+    }
+    const over = !!ch.end && !running;
+    const left = running ? Math.ceil((ch.end - now) / 1000) : 0;
+    const el_ = chElapsed();
+    $c('ch-time').textContent = chClock(el_);
+    $c('ch-start').textContent = ch.start ? 'Pause' : ch.acc ? 'Reprendre' : 'Démarrer';
+    $c('ch-end').hidden = !chActive();
+    $c('ch-cancel').hidden = !chActive();
+    $c('ch-info').textContent = ch.series ? ch.series + (ch.series > 1 ? ' séries faites' : ' série faite') : '';
+    $c('ch-left').textContent = running ? chClock(left) : over ? '+' + chClock(Math.floor((now - ch.end) / 1000)) : chClock(ch.preset);
+    $c('ch-state').textContent = running ? 'Récup en cours' : over ? 'C’est reparti !' : 'Récup';
+    $c('ch-fg').style.strokeDashoffset = running ? String(339.3 * (1 - Math.min(1, (ch.end - now) / 1000 / ch.total))) : '0';
+    $c('ch-rest').classList.toggle('over', over);
+    $c('ch-skip').disabled = !ch.end;
+    $c('ch-go').hidden = running;
+    $c('ch-presets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.s) === ch.preset)));
+    const visible = chSeen && tab === 'seance';
+    chBar.hidden = visible || !(chActive() || running || over);
+    chBar.classList.toggle('over', over);
+    if (!chBar.hidden) {
+      const label = el('span', null, running ? 'Récup' : over ? 'C’est reparti' : 'Séance');
+      chBar.replaceChildren(label, el('b', null, running ? chClock(left) : over ? '+' + chClock(Math.floor((now - ch.end) / 1000)) : chClock(el_)));
+    }
+  }
+
+  function chStartSession() {
+    if (!ch.start) { if (!ch.acc) ch.day = todayKey(); ch.start = Date.now(); }
+  }
+  function chStartRest(sec) {
+    chUnlock(); chStartSession();
+    if (!(ch.end > Date.now())) ch.series++;      // changer de durée en cours de récup ne compte pas une série de plus
+    ch.total = sec; ch.end = Date.now() + sec * 1000; ch.rang = false;
+    chKeep(); chDraw(); chWake();
+  }
+  function chShift(delta) {
+    chUnlock();
+    if (ch.end > Date.now()) {
+      ch.end = Math.max(Date.now() + 1000, ch.end + delta * 1000);
+      ch.total = Math.max(ch.total + delta, Math.ceil((ch.end - Date.now()) / 1000));
+    } else { ch.preset = Math.min(600, Math.max(15, ch.preset + delta)); ch.end = 0; }
+    chKeep(); chDraw();
+  }
+  $c('ch-presets').replaceChildren(...CH_PRESETS.map((s) => {
+    const b = el('button', 'ch-btn', chClock(s)); b.type = 'button'; b.dataset.s = s;
+    b.addEventListener('click', () => { ch.preset = s; chStartRest(s); });
+    return b;
+  }));
+  $c('ch-go').addEventListener('click', () => chStartRest(ch.preset));
+  $c('ch-minus').addEventListener('click', () => chShift(-15));
+  $c('ch-plus').addEventListener('click', () => chShift(15));
+  $c('ch-skip').addEventListener('click', () => { ch.end = 0; chKeep(); chDraw(); chWake(); });
+  $c('ch-start').addEventListener('click', () => {
+    chUnlock();
+    if (ch.start) { ch.acc += Date.now() - ch.start; ch.start = 0; ch.end = 0; } else chStartSession();
+    chKeep(); chDraw(); chWake();
+  });
+  const chReset = () => { Object.assign(ch, chBlank()); chKeep(); chDraw(); chWake(); };
+  $c('ch-end').addEventListener('click', () => {
+    const sec = chElapsed(), k = ch.day || todayKey();
+    if (!window.confirm('Terminer la séance (' + chDur(sec) + ') ?')) return;
+    if (sec >= 60) { const d = day(k); d.duree = (Number(d.duree) || 0) + sec; save(0, k); }
+    chReset(); draw();
+  });
+  $c('ch-cancel').addEventListener('click', () => { if (window.confirm('Annuler la séance en cours ? Son temps ne sera pas enregistré.')) chReset(); });
+  document.addEventListener('visibilitychange', () => { chDraw(); chWake(); });
+  setInterval(() => { if (ch.start || ch.end) chDraw(); }, 250);
+  window.addEventListener('rt-tab', chDraw);
+  chDraw(); chWake();
 
   dash.onData(draw);
   let shown = todayKey();
